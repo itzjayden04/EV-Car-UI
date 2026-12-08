@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Route destination marker -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="40dp"
+    android:viewportWidth="32"
+    android:viewportHeight="40">
+    <path
+        android:fillColor="@color/ev_purple"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.5"
+        android:pathData="M16,1C7.7,1 1,7.6 1,15.8 1,26.6 16,39 16,39S31,26.6 31,15.8C31,7.6 24.3,1 16,1z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M17.5,7L10,18h5l-1.5,8L21,15h-5z" />
+</vector>

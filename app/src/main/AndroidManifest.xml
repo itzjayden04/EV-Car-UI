@@ -60,6 +60,16 @@
             android:name=".charging.ChargingHistoryActivity"
             android:exported="false" />
 
+        <!-- Route planner: input and planned route -->
+        <activity
+            android:name=".route.RoutePlannerActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".route.RouteResultActivity"
+            android:exported="false" />
+
         <!-- Main Dashboard Screen -->
         <activity
             android:name=".MainActivity"

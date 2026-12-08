@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- Route planner input: where to, which car, how much battery -->
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/routePlannerMain"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ev_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:id="@+id/btnBack"
+            style="@style/EVCarUI.BackButton" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/route_title"
+            android:textColor="@color/ev_text_primary"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/route_subtitle"
+            android:textColor="@color/ev_text_secondary"
+            android:textSize="14sp" />
+
+        <!-- ===================== Trip ===================== -->
+        <TextView
+            style="@style/EVCarUI.SectionHeading"
+            android:text="@string/route_section_trip" />
+
+        <androidx.cardview.widget.CardView style="@style/EVCarUI.Card">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/rowFrom"
+                        style="@style/EVCarUI.SettingRow"
+                        android:background="?attr/selectableItemBackground">
+
+                        <View
+                            android:layout_width="12dp"
+                            android:layout_height="12dp"
+                            android:layout_marginEnd="16dp"
+                            android:background="@drawable/bg_user_location" />
+
+                        <LinearLayout style="@style/EVCarUI.SettingTextColumn">
+
+                            <TextView
+                                style="@style/EVCarUI.SettingDescription"
+                                android:layout_marginTop="0dp"
+                                android:text="@string/route_from" />
+
+                            <TextView
+                                android:id="@+id/tvFrom"
+                                style="@style/EVCarUI.SettingTitle"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                tools:text="Current location" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View style="@style/EVCarUI.Divider" />
+
+                    <LinearLayout
+                        android:id="@+id/rowTo"
+                        style="@style/EVCarUI.SettingRow"
+                        android:background="?attr/selectableItemBackground">
+
+                        <ImageView
+                            android:layout_width="12dp"
+                            android:layout_height="15dp"
+                            android:layout_marginEnd="16dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_map_pin_destination" />
+
+                        <LinearLayout style="@style/EVCarUI.SettingTextColumn">
+
+                            <TextView
+                                style="@style/EVCarUI.SettingDescription"
+                                android:layout_marginTop="0dp"
+                                android:text="@string/route_to" />
+
+                            <TextView
+                                android:id="@+id/tvTo"
+                                style="@style/EVCarUI.SettingTitle"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                tools:text="George Town" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/btnSwap"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/route_swap"
+                    android:gravity="center"
+                    android:text="⇅"
+                    android:textColor="@color/ev_purple"
+                    android:textSize="24sp" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- ================ Vehicle and battery ================ -->
+        <TextView
+            style="@style/EVCarUI.SectionHeading"
+            android:text="@string/route_section_vehicle" />
+
+        <androidx.cardview.widget.CardView style="@style/EVCarUI.Card">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/rowVehicle"
+                    style="@style/EVCarUI.SettingRow"
+                    android:background="?attr/selectableItemBackground">
+
+                    <LinearLayout style="@style/EVCarUI.SettingTextColumn">
+
+                        <TextView
+                            android:id="@+id/tvVehicle"
+                            style="@style/EVCarUI.SettingTitle"
+                            tools:text="Tesla Model 3 RWD" />
+
+                        <TextView
+                            android:id="@+id/tvVehicleDetail"
+                            style="@style/EVCarUI.SettingDescription"
+                            tools:text="60 kWh · 376 km range · DC up to 170 kW" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="›"
+                        android:textColor="@color/ev_purple"
+                        android:textSize="28sp" />
+                </LinearLayout>
+
+                <View style="@style/EVCarUI.Divider" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="16dp"
+                    android:paddingTop="16dp"
+                    android:paddingBottom="8dp">
+
+                    <TextView
+                        android:id="@+id/tvBattery"
+                        style="@style/EVCarUI.SettingTitle"
+                        tools:text="Battery at departure: 85%" />
+
+                    <TextView
+                        android:id="@+id/tvBatteryHint"
+                        style="@style/EVCarUI.SettingDescription"
+                        tools:text="Matches the dashboard" />
+
+                    <com.google.android.material.slider.Slider
+                        android:id="@+id/sliderBattery"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/route_battery_now"
+                        android:stepSize="1"
+                        android:valueFrom="1"
+                        android:valueTo="100"
+                        app:labelBehavior="gone"
+                        app:tickVisible="false"
+                        app:thumbColor="@color/ev_purple"
+                        app:trackColorActive="@color/ev_purple"
+                        app:trackColorInactive="@color/ev_purple_track" />
+
+                    <TextView
+                        android:id="@+id/tvRange"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/ev_purple"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        tools:text="About 281 km before reaching the reserve" />
+
+                    <TextView
+                        style="@style/EVCarUI.SettingDescription"
+                        android:layout_marginTop="16dp"
+                        android:text="@string/route_reserve" />
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chipGroupReserve"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        app:selectionRequired="true"
+                        app:singleSelection="true" />
+                </LinearLayout>
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- ===================== Pit stops ===================== -->
+        <TextView
+            style="@style/EVCarUI.SectionHeading"
+            android:text="@string/route_section_pit_stops" />
+
+        <androidx.cardview.widget.CardView style="@style/EVCarUI.Card">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    style="@style/EVCarUI.SettingDescription"
+                    android:layout_marginTop="0dp"
+                    android:text="@string/route_pit_stops_hint" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupPitStops"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPlanRoute"
+            style="@style/EVCarUI.PrimaryButton"
+            android:layout_marginTop="24dp"
+            android:text="@string/route_plan" />
+    </LinearLayout>
+</ScrollView>

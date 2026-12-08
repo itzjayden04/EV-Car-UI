@@ -2,7 +2,6 @@ package com.example.evcarui.charging
 
 import android.Manifest
 import android.content.Intent
-import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
@@ -29,14 +28,9 @@ import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
-import org.osmdroid.config.Configuration as OsmConfiguration
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
-import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
-import org.osmdroid.views.overlay.TilesOverlay
-import java.io.File
 
 /**
  * Finds charging stations: a list or OpenStreetMap view of demo stations,
@@ -79,7 +73,7 @@ class ChargingStationsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        configureOsmdroid()
+        MapSupport.configure(this)
         setContentView(R.layout.activity_charging_stations)
         findViewById<View>(R.id.chargingMain).applySystemBarInsetsAsPadding()
 
@@ -137,16 +131,6 @@ class ChargingStationsActivity : AppCompatActivity() {
         chipClearFilters = findViewById(R.id.chipClearFilters)
     }
 
-    /** osmdroid must know where to cache tiles and how to identify itself to OpenStreetMap. */
-    private fun configureOsmdroid() {
-        OsmConfiguration.getInstance().apply {
-            load(applicationContext, getSharedPreferences("osmdroid", MODE_PRIVATE))
-            userAgentValue = packageName
-            osmdroidBasePath = File(cacheDir, "osmdroid")
-            osmdroidTileCache = File(cacheDir, "osmdroid/tiles")
-        }
-    }
-
     private fun setUpList() {
         adapter = ChargingStationAdapter(SettingsRepository(this).distanceUnit) { openDetails(it) }
         rvStations.layoutManager = LinearLayoutManager(this)
@@ -154,16 +138,9 @@ class ChargingStationsActivity : AppCompatActivity() {
     }
 
     private fun setUpMap() {
-        mapView.setTileSource(TileSourceFactory.MAPNIK)
-        mapView.setMultiTouchControls(true)
-        mapView.zoomController.setVisibility(CustomZoomButtonsController.Visibility.SHOW_AND_FADEOUT)
+        MapSupport.setUp(mapView)
         mapView.controller.setZoom(12.0)
         mapView.controller.setCenter(GeoPoint(DemoStations.DEMO_LATITUDE, DemoStations.DEMO_LONGITUDE))
-
-        // Darker map tiles in dark mode
-        val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
-        if (night) mapView.overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS)
     }
 
     private fun setUpViewToggle() {
