@@ -92,7 +92,7 @@
     <string name="about_section_description">About the app</string>
     <string name="about_description">EV Car UI is a smart electric-vehicle companion app. It lets you control your vehicle, review its activity history and personalise how information is displayed. New modules for charging, route planning, vehicle health, community reports and an AI assistant are being added.</string>
     <string name="about_section_features">Main features</string>
-    <string name="about_features">• Vehicle dashboard with battery level and driving range\n• Remote controls: engine, trunk, alarm and lock\n• Activity Logs with timestamps, stored in a local database\n• Dark Mode, distance and temperature units\n• Charging station map and list with filters, availability and queue estimates\n• Charger reservations, simulated charging sessions, payments and charging history\n• Notification and charging-connector preferences</string>
+    <string name="about_features">• Vehicle dashboard with battery level and driving range\n• Remote controls: engine, trunk, alarm and lock\n• Activity Logs with timestamps, stored in a local database\n• Dark Mode, distance and temperature units\n• Charging station map and list with filters, availability and queue estimates\n• Charger reservations, simulated charging sessions, payments and charging history\n• Battery-aware route planner with charging stops, charging times and pit stops\n• Notification and charging-connector preferences</string>
     <string name="about_section_developer">Developer</string>
     <string name="about_developer">Kow Yong Chen\nUniversity project — not for commercial use</string>
     <string name="about_section_technologies">Technologies used</string>
@@ -103,6 +103,7 @@
     <!-- Charging stations: list and map -->
     <string name="nav_charging_stations">Charging Stations</string>
     <string name="nav_charging_history">Charging History</string>
+    <string name="nav_route_planner">Route Planner</string>
     <string name="charging_title">Charging Stations</string>
     <string name="charging_demo_badge">Demo data</string>
     <string name="charging_refresh">Refresh availability</string>
@@ -112,7 +113,7 @@
     <string name="charging_location_device">Sorted by distance from your location</string>
     <string name="charging_location_no_permission">Location is off for this app. Distances are from KL Sentral (demo location).</string>
     <string name="charging_location_unavailable">Your location could not be found. Distances are from KL Sentral (demo location).</string>
-    <string name="charging_location_too_far">You are outside the demo area (Klang Valley). Distances are from KL Sentral (demo location).</string>
+    <string name="charging_location_too_far">You are outside the demo area (Peninsular Malaysia). Distances are from KL Sentral (demo location).</string>
     <string name="charging_enable_location">Use my location</string>
     <string name="charging_location_settings_hint">Location permission is turned off. Allow it in the app settings.</string>
     <string name="charging_locating">Finding your location…</string>
@@ -274,6 +275,82 @@ Try removing a filter.</string>
     <string name="dashboard_session_reserved">Charger reserved · %1$s left</string>
     <string name="dashboard_session_charging">Charging · %1$d%% → %2$d%%</string>
     <string name="dashboard_session_completed">Charging finished · Pay RM %1$s</string>
+
+    <!-- Route planner -->
+    <string name="route_title">Route Planner</string>
+    <string name="route_subtitle">Plan a trip with charging stops along the way</string>
+    <string name="route_section_trip">Trip</string>
+    <string name="route_section_vehicle">Vehicle and battery</string>
+    <string name="route_section_pit_stops">Pit stops</string>
+    <string name="route_from">From</string>
+    <string name="route_to">To</string>
+    <string name="route_current_location">Current location</string>
+    <string name="route_choose_destination">Choose a destination</string>
+    <string name="route_swap">Swap start and destination</string>
+    <string name="route_vehicle_detail">%1$s kWh · %2$s range · DC up to %3$s kW</string>
+    <string name="route_choose_vehicle">Choose your vehicle</string>
+    <string name="route_battery_now">Battery at departure: %1$d%%</string>
+    <string name="route_battery_from_dashboard">Matches the dashboard</string>
+    <string name="route_range_now">About %1$s before reaching the reserve</string>
+    <string name="route_reserve">Arrive with at least</string>
+    <string name="route_percent_chip">%1$d%%</string>
+    <string name="route_pit_stops_hint">Prefer charging stops with</string>
+    <string name="route_pit_food">🍽 Food</string>
+    <string name="route_pit_hotel">🏨 Hotel</string>
+    <string name="route_pit_restroom">🚻 Restroom</string>
+    <string name="route_plan">Plan route</string>
+    <string name="route_same_place">Start and destination are the same place.</string>
+
+    <!-- Place search -->
+    <string name="place_search_hint">Search a place in Malaysia</string>
+    <string name="place_search_button">Search</string>
+    <string name="place_popular">Popular destinations</string>
+    <string name="place_results">Search results</string>
+    <string name="place_searching">Searching OpenStreetMap…</string>
+    <string name="place_no_results">No places found. Try another name, or pick a popular destination.</string>
+    <string name="place_offline">Search is unavailable (no internet?). Showing built-in places instead.</string>
+    <string name="place_search_short">Type at least 3 letters, then tap Search.</string>
+    <string name="place_current_location_detail">Uses your GPS position (KL Sentral if unavailable)</string>
+
+    <!-- Route result -->
+    <string name="route_result_title">%1$s → %2$s</string>
+    <string name="route_result_vehicle">%1$s · leaving with %2$d%% · arrive with at least %3$d%%</string>
+    <string name="route_calculating">Finding the route and charging stops…</string>
+    <string name="route_error">The route could not be planned. Please try again.</string>
+    <string name="route_retry">Try again</string>
+    <string name="route_source_online">Road route from OpenStreetMap</string>
+    <string name="route_source_offline">Offline estimate along the main expressways (routing service unavailable)</string>
+    <string name="route_location_fallback">Your position was not available, so the trip starts at KL Sentral.</string>
+    <string name="route_stat_distance">Distance</string>
+    <string name="route_stat_total_time">Total time</string>
+    <string name="route_stat_stops">Charging stops</string>
+    <string name="route_stat_arrival">Arrival battery</string>
+    <string name="route_breakdown">Driving %1$s · Charging %2$s · Charging cost RM %3$s</string>
+    <string name="route_breakdown_no_stops">Driving %1$s · No charging needed</string>
+    <string name="route_section_journey">Journey</string>
+    <string name="route_depart">Depart %1$s</string>
+    <string name="route_arrive">Arrive about %1$s</string>
+    <string name="route_arrive_battery">%1$s · with %2$d%% battery</string>
+    <string name="route_stop_position">%1$s along the route · arrive about %2$s</string>
+    <string name="route_stop_detour">%1$s detour</string>
+    <string name="route_stop_battery">%1$d%% → %2$d%%</string>
+    <string name="route_stop_time_cost">%1$s · RM %2$s</string>
+    <string name="route_stop_charger">%1$s %2$s kW (%3$s) · your car draws up to %4$s kW</string>
+    <string name="route_stop_details">Station details ›</string>
+    <string name="route_problem_reserve">Your battery is already at or below the reserve. Charge first, or lower the reserve.</string>
+    <string name="route_problem_unreachable">No compatible charger can be reached after about %1$s, so the plan stops there. The demo stations may not cover this road; try a higher starting battery, a lower reserve or another destination.</string>
+    <string name="route_open_maps">Open in Google Maps</string>
+    <string name="route_no_maps_app">No maps app or browser is available.</string>
+    <string name="route_note">Estimates use typical consumption for your car and the demo charging stations. Real range depends on speed, weather, load and elevation.</string>
+    <string name="route_stop_count">%1$d (%2$s)</string>
+    <string name="route_not_available">—</string>
+    <string name="route_pit_stop">%1$s %2$s · %3$s</string>
+    <string name="route_metres">%1$d m</string>
+    <string name="route_feet">%1$d ft</string>
+
+    <!-- Dashboard shortcut: route planner -->
+    <string name="dashboard_plan_trip">Plan a trip</string>
+    <string name="dashboard_plan_trip_subtitle">Charging stops, times and costs for long drives</string>
 
     <!-- Dashboard shortcut -->
     <string name="dashboard_find_chargers">Find charging stations</string>

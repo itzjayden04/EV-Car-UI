@@ -38,8 +38,9 @@ data class UserLocation(val position: LatLng, val source: LocationSource)
  */
 object LocationProvider {
 
-    /** Beyond this distance from the demo area, the demo stations are not "nearby". */
-    const val MAX_DISTANCE_FROM_DEMO_AREA_KM = 150.0
+    /** Demo stations cover Peninsular Malaysia; positions outside it fall back to KL Sentral. */
+    fun isInDemoArea(position: LatLng): Boolean =
+        position.latitude in 1.2..6.8 && position.longitude in 99.6..104.6
 
     private const val TIMEOUT_MILLIS = 8_000L
 
@@ -58,7 +59,7 @@ object LocationProvider {
             ?: return demo(LocationSource.DEMO_UNAVAILABLE)
 
         val position = LatLng(location.latitude, location.longitude)
-        return if (GeoMath.distanceKm(position, demoLocation) > MAX_DISTANCE_FROM_DEMO_AREA_KM) {
+        return if (!isInDemoArea(position)) {
             demo(LocationSource.DEMO_TOO_FAR)
         } else {
             UserLocation(position, LocationSource.DEVICE)

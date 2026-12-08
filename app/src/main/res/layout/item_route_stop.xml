@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- One recommended charging stop -->
+<androidx.cardview.widget.CardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/EVCarUI.Card"
+    android:layout_marginVertical="6dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/tvStopNumber"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_status_dot"
+            android:backgroundTint="@color/ev_purple"
+            android:gravity="center"
+            android:textColor="@color/ev_on_purple"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            tools:text="1" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvStopName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/ev_text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                tools:text="HighwayVolt R&amp;R Gunung Semanggol" />
+
+            <TextView
+                android:id="@+id/tvStopPosition"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/ev_text_secondary"
+                android:textSize="13sp"
+                tools:text="279 km along the route · arrive about 4:55 PM" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvStopBattery"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:textColor="@color/ev_purple"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    tools:text="11% → 35%" />
+
+                <TextView
+                    android:id="@+id/tvStopTimeCost"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:textColor="@color/ev_text_primary"
+                    android:textSize="14sp"
+                    tools:text="5 min · RM 23.54" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvStopCharger"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/ev_text_secondary"
+                android:textSize="12sp"
+                tools:text="CCS 180 kW (Bay 1) · your car draws up to 170 kW" />
+
+            <TextView
+                android:id="@+id/tvStopPitStops"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:lineSpacingExtra="2dp"
+                android:textColor="@color/ev_text_primary"
+                android:textSize="13sp"
+                tools:text="🍽 Medan Selera Gunung Semanggol · 🏪 Kedai Serbaneka · 🚻 Restroom" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/route_stop_details"
+                android:textColor="@color/ev_purple"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.cardview.widget.CardView>

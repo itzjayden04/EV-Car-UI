@@ -19,19 +19,21 @@ enum class SessionStatus {
 }
 
 /**
- * The demo vehicle shown on the dashboard. A later phase (vehicle selection)
- * will replace these constants with data from the Vehicle table.
+ * The dashboard's car, used by charging sessions. Its figures come from
+ * [com.example.evcarui.vehicle.VehicleCatalog.TESLA_MODEL_3].
  */
 object DemoVehicle {
+    private val car = com.example.evcarui.vehicle.VehicleCatalog.TESLA_MODEL_3
+
     /** Usable battery capacity. */
-    const val BATTERY_CAPACITY_KWH = 60.0
+    val BATTERY_CAPACITY_KWH = car.batteryKwh
 
     /** Highest power the car accepts from AC (on-board charger) and DC chargers. */
-    const val MAX_AC_KW = 11.0
-    const val MAX_DC_KW = 170.0
+    val MAX_AC_KW = car.maxAcKw
+    val MAX_DC_KW = car.maxDcKw
 
     /** Range on a full battery; 85 % gives the dashboard's original 320 km. */
-    const val FULL_RANGE_KM = 376.0
+    val FULL_RANGE_KM = car.fullRangeKm
 
     const val DEFAULT_BATTERY_PERCENT = 85.0
 }
