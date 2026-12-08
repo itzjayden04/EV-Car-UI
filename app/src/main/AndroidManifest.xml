@@ -5,6 +5,14 @@
     <!-- Needed on Android 13+ to show vehicle alert notifications -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Map tiles are downloaded from OpenStreetMap -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Nearby charging stations: distance from the user's position -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
     <application
         android:name=".EVCarApplication"
         android:allowBackup="true"
@@ -30,6 +38,16 @@
         <!-- About Screen -->
         <activity
             android:name=".AboutActivity"
+            android:exported="false" />
+
+        <!-- Charging Stations: map, list and filters -->
+        <activity
+            android:name=".charging.ChargingStationsActivity"
+            android:exported="false" />
+
+        <!-- Details of one charging station -->
+        <activity
+            android:name=".charging.StationDetailsActivity"
             android:exported="false" />
 
         <!-- Main Dashboard Screen -->

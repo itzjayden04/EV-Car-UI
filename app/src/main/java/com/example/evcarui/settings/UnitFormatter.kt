@@ -35,6 +35,17 @@ object UnitFormatter {
     fun formatDistance(km: Double, unit: DistanceUnit): String =
         "${convertDistance(km, unit).roundToInt()} ${distanceSymbol(unit)}"
 
+    /**
+     * Distance with one decimal below 10 units (e.g. "2.4 km", "0.3 mi"),
+     * whole numbers above (e.g. "23 km"). Used for distances to places.
+     */
+    fun formatShortDistance(km: Double, unit: DistanceUnit): String {
+        val value = convertDistance(km, unit)
+        val number = if (value < 10) String.format(java.util.Locale.US, "%.1f", value)
+        else value.roundToInt().toString()
+        return "$number ${distanceSymbol(unit)}"
+    }
+
     /** e.g. "28°C" or "82°F" */
     fun formatTemperature(celsius: Double, unit: TemperatureUnit): String =
         "${convertTemperature(celsius, unit).roundToInt()}${temperatureSymbol(unit)}"

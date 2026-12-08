@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- One charger row in the station details -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvChargerTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/ev_text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            tools:text="CCS · 120 kW" />
+
+        <TextView
+            android:id="@+id/tvChargerSubtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/ev_text_secondary"
+            android:textSize="13sp"
+            tools:text="Bay 1 · DC Fast · RM 1.50/kWh" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvChargerStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            tools:text="In use"
+            tools:textColor="@color/ev_status_busy" />
+
+        <TextView
+            android:id="@+id/tvChargerFreeAt"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/ev_text_secondary"
+            android:textSize="12sp"
+            android:visibility="gone"
+            tools:text="Expected free at 2:55 PM"
+            tools:visibility="visible" />
+    </LinearLayout>
+</LinearLayout>

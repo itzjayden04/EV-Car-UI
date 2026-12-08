@@ -31,4 +31,13 @@ class UnitFormatterTest {
         assertEquals(212.0, UnitFormatter.convertTemperature(100.0, TemperatureUnit.FAHRENHEIT), 1e-9)
         assertEquals(-40.0, UnitFormatter.convertTemperature(-40.0, TemperatureUnit.FAHRENHEIT), 1e-9)
     }
+
+    @Test
+    fun shortDistance_hasOneDecimalBelowTen() {
+        assertEquals("2.4 km", UnitFormatter.formatShortDistance(2.44, DistanceUnit.KM))
+        assertEquals("0.1 km", UnitFormatter.formatShortDistance(0.09, DistanceUnit.KM))
+        assertEquals("23 km", UnitFormatter.formatShortDistance(23.1, DistanceUnit.KM))
+        // 10 km = 6.21 mi
+        assertEquals("6.2 mi", UnitFormatter.formatShortDistance(10.0, DistanceUnit.MILES))
+    }
 }

@@ -10,4 +10,10 @@
     <color name="ev_text_primary">#EDEDF2</color>
     <color name="ev_text_secondary">#A0A0AB</color>
     <color name="ev_divider">#33333D</color>
+
+    <!-- Charging availability -->
+    <color name="ev_status_available">#81C995</color>
+    <color name="ev_status_busy">#FDD663</color>
+    <color name="ev_status_unavailable">#F28B82</color>
+    <color name="ev_user_location">#8AB4F8</color>
 </resources>

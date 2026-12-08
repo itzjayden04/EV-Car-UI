@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- One station in the Charging Stations list -->
+<androidx.cardview.widget.CardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:foreground="?attr/selectableItemBackground"
+    app:cardBackgroundColor="@color/ev_surface"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="2dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Name and distance -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvStationName"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/ev_text_primary"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                tools:text="VoltHub KL Sentral" />
+
+            <TextView
+                android:id="@+id/tvStationDistance"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:textColor="@color/ev_purple"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:text="1.2 km" />
+        </LinearLayout>
+
+        <!-- Operator and opening status -->
+        <TextView
+            android:id="@+id/tvStationOperator"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/ev_text_secondary"
+            android:textSize="13sp"
+            tools:text="VoltHub · Open 24 hours" />
+
+        <!-- Availability and wait time -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/viewStatusDot"
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:background="@drawable/bg_status_dot" />
+
+            <TextView
+                android:id="@+id/tvStationAvailability"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:text="3 of 5 available"
+                tools:textColor="@color/ev_status_available" />
+
+            <TextView
+                android:id="@+id/tvStationWait"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:textColor="@color/ev_text_secondary"
+                android:textSize="13sp"
+                tools:text="No wait" />
+        </LinearLayout>
+
+        <!-- Connectors, speed and price -->
+        <TextView
+            android:id="@+id/tvStationConnectors"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/ev_text_primary"
+            android:textSize="13sp"
+            tools:text="CCS · CHAdeMO · Type 2" />
+
+        <TextView
+            android:id="@+id/tvStationSpeedPrice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/ev_text_secondary"
+            android:textSize="13sp"
+            tools:text="Up to 120 kW · from RM 0.90/kWh" />
+    </LinearLayout>
+</androidx.cardview.widget.CardView>

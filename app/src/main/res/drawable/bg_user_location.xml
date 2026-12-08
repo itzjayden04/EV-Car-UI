@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "You are here" dot on the map -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <size android:width="20dp" android:height="20dp" />
+    <solid android:color="@color/ev_user_location" />
+    <stroke android:width="3dp" android:color="#FFFFFFFF" />
+</shape>

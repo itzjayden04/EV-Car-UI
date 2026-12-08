@@ -15,6 +15,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.lifecycle.lifecycleScope
+import com.example.evcarui.charging.ChargingStationsActivity
 import com.example.evcarui.settings.SettingsRepository
 import com.example.evcarui.settings.UnitFormatter
 import com.google.android.material.button.MaterialButton
@@ -52,6 +53,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         setUpVehicleControls()
+
+        // Shortcut card: Charging Stations
+        findViewById<android.view.View>(R.id.cardFindChargers).setOnClickListener {
+            open(ChargingStationsActivity::class.java)
+        }
     } // End of onCreate()
 
     override fun onResume() {
@@ -77,6 +83,7 @@ class MainActivity : AppCompatActivity() {
         navigationView.setNavigationItemSelectedListener { menuItem ->
             when (menuItem.itemId) {
                 R.id.nav_dashboard -> Unit // already here
+                R.id.nav_charging -> open(ChargingStationsActivity::class.java)
                 R.id.nav_activity -> open(ActivityLogsActivity::class.java)
                 R.id.nav_settings -> open(SettingsActivity::class.java)
                 R.id.nav_about -> open(AboutActivity::class.java)

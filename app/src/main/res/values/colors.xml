@@ -17,4 +17,10 @@
     <color name="ev_text_primary">#202027</color>       <!-- Headings, main text -->
     <color name="ev_text_secondary">#777780</color>     <!-- Subtitles, captions -->
     <color name="ev_divider">#E4E4EA</color>            <!-- Separators -->
+
+    <!-- Charging availability -->
+    <color name="ev_status_available">#1E8E3E</color>
+    <color name="ev_status_busy">#B26A00</color>
+    <color name="ev_status_unavailable">#C5221F</color>
+    <color name="ev_user_location">#1A73E8</color>
 </resources>
