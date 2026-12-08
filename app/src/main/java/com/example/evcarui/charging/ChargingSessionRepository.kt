@@ -298,6 +298,10 @@ object ChargingSessionRepository {
             releaseCharger(db, session.chargerId)
         }
         VehicleStateRepository(context).batteryPercent = state.batteryPercent
+        // A full charge lets an LFP battery recalibrate its charge estimate (Vehicle Health)
+        if (state.batteryPercent >= 99.5) {
+            runCatching { com.example.evcarui.health.VehicleHealthRepository.onFullCharge(context, endTime) }
+        }
         log(
             context, "✅",
             "Charging completed · ${String.format(Locale.US, "%.1f", state.energyKwh)} kWh · ${session.stationName}",

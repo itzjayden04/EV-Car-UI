@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.example.evcarui.settings.ChargingConnector
 import com.example.evcarui.settings.DistanceUnit
 import com.example.evcarui.settings.SettingsRepository
+import com.example.evcarui.settings.PressureUnit
 import com.example.evcarui.settings.TemperatureUnit
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.chip.Chip
@@ -49,6 +50,7 @@ class SettingsActivity : AppCompatActivity() {
         setUpDarkMode()
         setUpDistanceUnit()
         setUpTemperatureUnit()
+        setUpPressureUnit()
         setUpNotifications()
         setUpConnector()
 
@@ -107,6 +109,20 @@ class SettingsActivity : AppCompatActivity() {
             settings.temperatureUnit =
                 if (checkedId == R.id.btnUnitFahrenheit) TemperatureUnit.FAHRENHEIT
                 else TemperatureUnit.CELSIUS
+        }
+    }
+
+    private fun setUpPressureUnit() {
+        val group = findViewById<MaterialButtonToggleGroup>(R.id.togglePressureUnit)
+        val buttons = mapOf(
+            PressureUnit.BAR to R.id.btnUnitBar,
+            PressureUnit.PSI to R.id.btnUnitPsi,
+            PressureUnit.KPA to R.id.btnUnitKpa
+        )
+        group.check(buttons.getValue(settings.pressureUnit))
+        group.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            settings.pressureUnit = buttons.entries.first { it.value == checkedId }.key
         }
     }
 

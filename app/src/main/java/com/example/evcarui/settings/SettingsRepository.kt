@@ -28,6 +28,10 @@ class SettingsRepository(context: Context) {
         get() = readEnum(KEY_TEMPERATURE_UNIT, TemperatureUnit.CELSIUS)
         set(value) = preferences.edit { putString(KEY_TEMPERATURE_UNIT, value.name) }
 
+    var pressureUnit: PressureUnit
+        get() = readEnum(KEY_PRESSURE_UNIT, PressureUnit.BAR)
+        set(value) = preferences.edit { putString(KEY_PRESSURE_UNIT, value.name) }
+
     var notificationsEnabled: Boolean
         get() = preferences.getBoolean(KEY_NOTIFICATIONS, true)
         set(value) = preferences.edit { putBoolean(KEY_NOTIFICATIONS, value) }
@@ -69,6 +73,7 @@ class SettingsRepository(context: Context) {
         private const val KEY_DARK_MODE = "dark_mode"
         private const val KEY_DISTANCE_UNIT = "distance_unit"
         private const val KEY_TEMPERATURE_UNIT = "temperature_unit"
+        private const val KEY_PRESSURE_UNIT = "pressure_unit"
         private const val KEY_NOTIFICATIONS = "notifications_enabled"
         private const val KEY_CONNECTOR = "preferred_connector"
         private const val KEY_SELECTED_VEHICLE = "selected_vehicle_id"

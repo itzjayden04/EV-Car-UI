@@ -145,6 +145,41 @@
                             android:text="@string/settings_unit_fahrenheit" />
                     </com.google.android.material.button.MaterialButtonToggleGroup>
                 </LinearLayout>
+
+                <View style="@style/EVCarUI.Divider" />
+
+                <!-- Tyre pressure unit -->
+                <LinearLayout style="@style/EVCarUI.SettingRow">
+
+                    <TextView
+                        style="@style/EVCarUI.SettingTitle"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/settings_pressure_unit" />
+
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/togglePressureUnit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <Button
+                            android:id="@+id/btnUnitBar"
+                            style="@style/EVCarUI.ToggleButton"
+                            android:text="@string/settings_unit_bar" />
+
+                        <Button
+                            android:id="@+id/btnUnitPsi"
+                            style="@style/EVCarUI.ToggleButton"
+                            android:text="@string/settings_unit_psi" />
+
+                        <Button
+                            android:id="@+id/btnUnitKpa"
+                            style="@style/EVCarUI.ToggleButton"
+                            android:text="@string/settings_unit_kpa" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+                </LinearLayout>
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 

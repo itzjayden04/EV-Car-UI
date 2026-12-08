@@ -76,6 +76,10 @@
     <string name="settings_temperature_unit">Temperature</string>
     <string name="settings_unit_celsius">°C</string>
     <string name="settings_unit_fahrenheit">°F</string>
+    <string name="settings_pressure_unit">Tyre pressure</string>
+    <string name="settings_unit_bar">bar</string>
+    <string name="settings_unit_psi">psi</string>
+    <string name="settings_unit_kpa">kPa</string>
     <string name="settings_section_notifications">Notifications</string>
     <string name="settings_notifications">Notifications</string>
     <string name="settings_notifications_description">Vehicle alerts, such as when the alarm is activated</string>
@@ -92,7 +96,7 @@
     <string name="about_section_description">About the app</string>
     <string name="about_description">EV Car UI is a smart electric-vehicle companion app. It lets you control your vehicle, review its activity history and personalise how information is displayed. New modules for charging, route planning, vehicle health, community reports and an AI assistant are being added.</string>
     <string name="about_section_features">Main features</string>
-    <string name="about_features">• Vehicle dashboard with battery level and driving range\n• Remote controls: engine, trunk, alarm and lock\n• Activity Logs with timestamps, stored in a local database\n• Dark Mode, distance and temperature units\n• Charging station map and list with filters, availability and queue estimates\n• Charger reservations, simulated charging sessions, payments and charging history\n• Battery-aware route planner with charging stops, charging times and pit stops\n• Trip estimates with weather, elevation and typical traffic; fastest, fewest-stop or cheapest plans; saved routes\n• Notification and charging-connector preferences</string>
+    <string name="about_features">• Vehicle dashboard with battery level and driving range\n• Remote controls: engine, trunk, alarm and lock\n• Activity Logs with timestamps, stored in a local database\n• Dark Mode, distance and temperature units\n• Charging station map and list with filters, availability and queue estimates\n• Charger reservations, simulated charging sessions, payments and charging history\n• Battery-aware route planner with charging stops, charging times and pit stops\n• Trip estimates with weather, elevation and typical traffic; fastest, fewest-stop or cheapest plans; saved routes\n• Vehicle health: battery state of health and degradation, tyre pressures, diagnostic scans and fault codes (demonstration data)\n• Notification and charging-connector preferences</string>
     <string name="about_section_developer">Developer</string>
     <string name="about_developer">Kow Yong Chen\nUniversity project — not for commercial use</string>
     <string name="about_section_technologies">Technologies used</string>
@@ -441,5 +445,184 @@ Try removing a filter.</string>
     <string name="notification_channel_vehicle_description">Security and status alerts from your vehicle</string>
     <string name="notification_alarm_title">Vehicle alarm activated</string>
     <string name="notification_alarm_message">The alarm on your %1$s is now active.</string>
+
+    <!-- Vehicle health: fault codes (demonstration data) -->
+    <string name="fault_tyre_low_fl">Front-left tyre pressure low</string>
+    <string name="fault_tyre_low_fr">Front-right tyre pressure low</string>
+    <string name="fault_tyre_low_rl">Rear-left tyre pressure low</string>
+    <string name="fault_tyre_low_rr">Rear-right tyre pressure low</string>
+    <string name="fault_tyre_low_description" formatted="false">The tyre is more than 10 % below the recommended pressure. A slow leak or a temperature drop is the usual cause.</string>
+    <string name="fault_tyre_low_advice">Inflate all tyres to the recommended pressure. If this tyre drops again within a week, have it checked for a puncture.</string>
+    <string name="fault_tyre_very_low">Tyre pressure very low</string>
+    <string name="fault_tyre_very_low_description" formatted="false">A tyre is more than 25 % below the recommended pressure. Driving on it overheats the tyre and can damage the wheel.</string>
+    <string name="fault_tyre_very_low_advice">Slow down and inflate the tyre as soon as possible, or fit the spare or call roadside assistance.</string>
+    <string name="fault_cabin_filter">Cabin air filter due</string>
+    <string name="fault_cabin_filter_description">The cabin filter is replaced every 12 months or 20,000 km. A clogged filter weakens the air conditioning and lets in dust and pollen.</string>
+    <string name="fault_cabin_filter_advice">Replace the filter (or have it replaced at a service centre), then mark it as done.</string>
+    <string name="fault_lfp_calibration">Battery needs a full charge</string>
+    <string name="fault_lfp_calibration_description" formatted="false">LFP batteries have a very flat voltage curve, so the car estimates its charge less precisely unless it is charged to 100 % about once a week.</string>
+    <string name="fault_lfp_calibration_advice" formatted="false">Charge to 100 % at your next charge. With LFP this does not harm the battery. The code clears by itself.</string>
+    <string name="fault_12v_low">12 V battery voltage low</string>
+    <string name="fault_12v_low_description">The 12 V battery that powers locks and screens dropped below 12.0 V while the car was parked.</string>
+    <string name="fault_12v_low_advice">No action is needed if it does not return. If it repeats, have the 12 V battery tested.</string>
+    <string name="fault_charge_port">Charge port latch did not engage</string>
+    <string name="fault_charge_port_description">The charge port latch did not lock on the first try, so charging started late.</string>
+    <string name="fault_charge_port_advice">Push the connector in firmly. If it keeps happening, clean the port and have the latch checked.</string>
+    <string name="fault_pack_hot">Battery hot during fast charging</string>
+    <string name="fault_pack_hot_description">The battery reached its temperature limit during DC fast charging, so charging power was reduced to protect it.</string>
+    <string name="fault_pack_hot_advice">Normal on hot days after a long drive. Precondition the battery on the way to a fast charger when you can.</string>
+    <string name="fault_resolved_by_scan">No longer detected by a scan</string>
+    <string name="fault_resolved_cleared">Cleared by you</string>
+    <string name="fault_resolved_full_charge" formatted="false">Charged to 100 %</string>
+    <string name="fault_resolved_inflated">Tyres inflated to the recommended pressure</string>
+    <string name="fault_resolved_serviced">Marked as serviced</string>
+    <string name="health_log_scan">Vehicle health scan</string>
+    <string name="health_log_scan_status">%1$d active</string>
+    <string name="health_log_inflated">Tyres inflated</string>
+    <string name="health_log_serviced">%1$s</string>
+    <string name="health_log_cleared">Fault code %1$s cleared</string>
+    <string name="health_log_done">Done</string>
+    <string name="health_log_battery_check">Battery health check</string>
+    <string name="health_notification_title">Vehicle health: attention needed</string>
+
+    <!-- Vehicle health -->
+    <string name="nav_vehicle_health">Vehicle Health</string>
+    <string name="dashboard_vehicle_health">Vehicle health</string>
+    <string name="health_title">Vehicle Health</string>
+    <string name="health_subtitle">Battery, tyres and fault codes for your %1$s</string>
+    <string name="health_demo_note">Demonstration data. Real readings need a compatible vehicle connection, such as an OBD-II adapter or the manufacturer\'s API.</string>
+    <string name="health_overall_good">All systems normal</string>
+    <plurals name="health_overall_good_notices">
+        <item quantity="one">All systems normal · %1$d notice</item>
+        <item quantity="other">All systems normal · %1$d notices</item>
+    </plurals>
+    <plurals name="health_overall_attention">
+        <item quantity="one">Needs attention · %1$d issue</item>
+        <item quantity="other">Needs attention · %1$d issues</item>
+    </plurals>
+    <plurals name="health_overall_service">
+        <item quantity="one">Service needed · %1$d issue</item>
+        <item quantity="other">Service needed · %1$d issues</item>
+    </plurals>
+    <string name="health_last_scan">Last scan %1$s</string>
+    <string name="health_never_scanned">Not scanned yet</string>
+    <string name="health_run_scan">Run full scan</string>
+    <string name="health_scanning">Scanning…</string>
+    <string name="health_scan_step_bms">Reading the battery management system…</string>
+    <string name="health_scan_step_tyres">Checking tyre pressure sensors…</string>
+    <string name="health_scan_step_drive">Checking the drive unit and brakes…</string>
+    <string name="health_scan_step_charging">Checking the charging system…</string>
+    <string name="health_scan_step_body">Checking climate and body systems…</string>
+    <plurals name="health_scan_done_found">
+        <item quantity="one">Scan complete: %1$d new issue found</item>
+        <item quantity="other">Scan complete: %1$d new issues found</item>
+    </plurals>
+    <plurals name="health_scan_done_cleared">
+        <item quantity="one">Scan complete: %1$d issue no longer detected</item>
+        <item quantity="other">Scan complete: %1$d issues no longer detected</item>
+    </plurals>
+    <string name="health_scan_done_none">Scan complete: no new issues</string>
+    <string name="health_view_codes">View</string>
+    <string name="health_section_battery">Battery</string>
+    <string name="health_section_tyres">Tyres</string>
+    <string name="health_section_systems">Systems</string>
+    <string name="health_battery_summary">%1$s usable · %2$s full range</string>
+    <string name="health_soh">%1$s%%</string>
+    <string name="health_soh_label">State of health</string>
+    <string name="health_grade_excellent">Excellent</string>
+    <string name="health_grade_good">Good</string>
+    <string name="health_grade_fair">Fair</string>
+    <string name="health_grade_worn">Worn</string>
+    <string name="health_tyres_ok">All tyres at the recommended pressure (%1$s, cold)</string>
+    <string name="health_tyres_issue">%1$s: %2$s (recommended %3$s)</string>
+    <string name="health_inflate">Inflate tyres to %1$s</string>
+    <string name="health_inflated">All tyres set to %1$s</string>
+    <string name="health_tyre_fl">Front left</string>
+    <string name="health_tyre_fr">Front right</string>
+    <string name="health_tyre_rl">Rear left</string>
+    <string name="health_tyre_rr">Rear right</string>
+    <string name="health_tyre_status_ok">OK</string>
+    <string name="health_tyre_status_low">Low</string>
+    <string name="health_tyre_status_very_low">Very low</string>
+    <string name="health_tyre_status_high">High</string>
+    <string name="health_tyres_description">Tyre pressures: %1$s</string>
+    <string name="health_system_battery">High-voltage battery</string>
+    <string name="health_system_drive">Drive unit</string>
+    <string name="health_system_charging">Charging system</string>
+    <string name="health_system_tyres">Tyres</string>
+    <string name="health_system_brakes">Brakes</string>
+    <string name="health_system_climate">Climate and cabin filter</string>
+    <string name="health_system_body">12 V and body</string>
+    <string name="health_system_ok">OK</string>
+    <string name="health_system_notice">Notice</string>
+    <string name="health_system_check">Check</string>
+    <string name="health_system_critical">Critical</string>
+
+    <!-- Battery health -->
+    <string name="battery_health_title">Battery Health</string>
+    <string name="battery_health_subtitle">%1$s · %2$s, %3$s kWh</string>
+    <string name="battery_capacity">Usable capacity</string>
+    <string name="battery_full_range">Full-charge range</string>
+    <string name="battery_cycles">Equivalent full cycles</string>
+    <string name="battery_fast_share">Energy from fast chargers</string>
+    <string name="battery_age_odometer">%1$s years · %2$s</string>
+    <string name="battery_section_degradation">Degradation</string>
+    <string name="battery_chart_description">Battery state of health over time: %1$s now, projected %2$s at the end of the warranty.</string>
+    <string name="battery_legend" formatted="false">━ Measured   ╌ Projected   <font color="#C5221F">╌</font> Warranty limit (70 %)</string>
+    <string name="battery_loss_per_year">Loss so far: about %1$s %% per year, mostly in the first years. Degradation slows down as the battery ages.</string>
+    <string name="battery_section_warranty">Warranty</string>
+    <string name="battery_warranty_terms" formatted="false">8 years or 160,000 km, whichever comes first, for capacity above 70 %.</string>
+    <string name="battery_warranty_projection">At the current rate, the warranty ends in about %1$s years at %2$s, with the battery at about %3$s.</string>
+    <string name="battery_warranty_ok" formatted="false">Expected to stay well above the 70 % limit.</string>
+    <string name="battery_warranty_claim" formatted="false">Expected to fall below 70 % before the warranty ends: keep your service records for a claim.</string>
+    <string name="battery_section_diagnostics">Battery management system</string>
+    <string name="battery_chemistry">Chemistry</string>
+    <string name="battery_chemistry_value">%1$s, %2$d cells in series</string>
+    <string name="battery_pack_voltage">Pack voltage</string>
+    <string name="battery_cell_range">Cell voltage (min – max)</string>
+    <string name="battery_cell_spread">Cell imbalance</string>
+    <string name="battery_pack_temperature">Pack temperature</string>
+    <string name="battery_cell_temperature_spread">Cell temperature spread</string>
+    <string name="battery_insulation">Insulation resistance</string>
+    <string name="battery_12v">12 V battery</string>
+    <string name="battery_last_full_charge" formatted="false">Last 100 % charge</string>
+    <string name="battery_never">Never</string>
+    <string name="battery_section_tips">Looking after an LFP battery</string>
+    <string name="battery_tips" formatted="false">• Charge to 100 % at least once a week. LFP is not harmed by full charges, and it lets the car measure the charge level accurately.\n• Fast charging is fine, but slow AC charging at home or work is gentler day to day.\n• Avoid leaving the car at a very low charge for days.\n• In hot weather, park in the shade and precondition before fast charging.</string>
+    <string name="battery_run_check">Run battery check</string>
+    <string name="battery_check_done">Battery check: %1$s state of health, added to the history</string>
+    <string name="battery_check_running">Measuring…</string>
+
+    <!-- Diagnostics -->
+    <string name="diagnostics_title">Diagnostics</string>
+    <string name="diagnostics_subtitle">Fault codes stored by the car</string>
+    <string name="diagnostics_tab_active">Active (%1$d)</string>
+    <string name="diagnostics_tab_history">History (%1$d)</string>
+    <string name="diagnostics_empty_active">No active fault codes. Run a scan from Vehicle Health to check again.</string>
+    <string name="diagnostics_empty_history">No cleared fault codes yet.</string>
+    <string name="diagnostics_detected">Detected %1$s</string>
+    <string name="diagnostics_cleared">Cleared %1$s · %2$s</string>
+    <string name="diagnostics_advice">What to do</string>
+    <string name="severity_info">Notice</string>
+    <string name="severity_warning">Warning</string>
+    <string name="severity_critical">Critical</string>
+    <string name="fault_action_inflate">Inflate tyres</string>
+    <string name="fault_action_serviced">Mark filter replaced</string>
+    <string name="fault_action_clear">Clear code</string>
+    <string name="fault_action_find_charger">Find a charger</string>
+    <string name="fault_detail_tyre">Reading %1$s, recommended %2$s</string>
+    <string name="fault_detail_tyre_position">Tyre: %1$s</string>
+    <string name="fault_detail_filter">Last replaced %1$s months ago</string>
+    <string name="fault_detail_full_charge">Last 100 %% charge %1$s days ago</string>
+    <string name="fault_detail_no_full_charge" formatted="false">No 100 % charge recorded</string>
+    <string name="fault_detail_12v">Lowest reading %1$s V</string>
+    <string name="fault_detail_pack_hot">Pack reached %1$s</string>
+    <string name="fault_serviced_confirm_title">Cabin filter replaced?</string>
+    <string name="fault_serviced_confirm_message">Record a new cabin filter today at %1$s. The next one will be due in 12 months or 20,000 km.</string>
+    <string name="fault_serviced_confirm">Mark replaced</string>
+    <string name="fault_clear_confirm_title">Clear %1$s?</string>
+    <string name="fault_clear_confirm_message">The code moves to the history. If the problem comes back, the car will store it again.</string>
+    <string name="fault_clear_confirm">Clear</string>
+    <string name="fault_resolved_snackbar">%1$s resolved</string>
 
 </resources>

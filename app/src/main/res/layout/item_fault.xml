@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- One fault code: severity, code, title, reading, explanation, advice, action -->
+<androidx.cardview.widget.CardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/EVCarUI.Card"
+    android:layout_marginTop="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/viewFaultDot"
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:background="@drawable/bg_status_dot" />
+
+            <TextView
+                android:id="@+id/tvFaultSeverity"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                tools:text="Warning" />
+
+            <TextView
+                android:id="@+id/tvFaultSystem"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/ev_text_secondary"
+                android:textSize="13sp"
+                tools:text="🛞 Tyres" />
+
+            <TextView
+                android:id="@+id/tvFaultCode"
+                style="@style/EVCarUI.DemoBadge"
+                android:fontFamily="monospace"
+                tools:text="C0760" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvFaultTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:textColor="@color/ev_text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            tools:text="Rear-left tyre pressure low" />
+
+        <TextView
+            android:id="@+id/tvFaultDetail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/ev_text_primary"
+            android:textSize="14sp"
+            tools:text="Reading 2.6 bar, recommended 2.9 bar" />
+
+        <TextView
+            android:id="@+id/tvFaultWhen"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/ev_text_secondary"
+            android:textSize="13sp"
+            tools:text="Detected 2 days ago" />
+
+        <TextView
+            android:id="@+id/tvFaultDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:lineSpacingExtra="2dp"
+            android:textColor="@color/ev_text_primary"
+            android:textSize="14sp"
+            tools:text="The tyre is more than 10 % below…" />
+
+        <TextView
+            android:id="@+id/tvFaultAdviceLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/diagnostics_advice"
+            android:textColor="@color/ev_purple"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvFaultAdvice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:lineSpacingExtra="2dp"
+            android:textColor="@color/ev_text_primary"
+            android:textSize="14sp"
+            tools:text="Inflate all tyres…" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnFaultAction"
+            style="@style/EVCarUI.SecondaryButton"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            tools:text="Inflate tyres" />
+    </LinearLayout>
+</androidx.cardview.widget.CardView>

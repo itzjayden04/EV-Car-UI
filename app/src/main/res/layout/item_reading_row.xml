@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- Label and value on one line, e.g. "Pack voltage   348.2 V" -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="10dp">
+
+    <TextView
+        android:id="@+id/tvReadingLabel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="12dp"
+        android:layout_weight="1"
+        android:textColor="@color/ev_text_secondary"
+        android:textSize="14sp"
+        tools:text="Pack voltage" />
+
+    <TextView
+        android:id="@+id/tvReadingValue"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:textColor="@color/ev_text_primary"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        tools:text="348.2 V" />
+</LinearLayout>

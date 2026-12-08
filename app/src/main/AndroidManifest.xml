@@ -73,6 +73,17 @@
             android:name=".route.SavedRoutesActivity"
             android:exported="false" />
 
+        <!-- Vehicle health (Phase 5) -->
+        <activity
+            android:name=".health.VehicleHealthActivity"
+            android:exported="false" />
+        <activity
+            android:name=".health.BatteryHealthActivity"
+            android:exported="false" />
+        <activity
+            android:name=".health.DiagnosticsActivity"
+            android:exported="false" />
+
         <!-- Main Dashboard Screen -->
         <activity
             android:name=".MainActivity"
