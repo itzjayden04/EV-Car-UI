@@ -23,8 +23,21 @@ class DemoDataTest {
     @Test
     fun allStations_areWithinTheDemoArea() {
         stations.forEach {
-            val d = GeoMath.distanceKm(LocationProvider.demoLocation, LatLng(it.latitude, it.longitude))
-            assertTrue("${it.name} is $d km away", d < LocationProvider.MAX_DISTANCE_FROM_DEMO_AREA_KM)
+            assertTrue(it.name, LocationProvider.isInDemoArea(LatLng(it.latitude, it.longitude)))
+        }
+        // The original 18 Klang Valley stations keep ids 1..18
+        assertEquals("VoltHub KL Sentral", stations.first { it.id == 1L }.name)
+        assertTrue(stations.take(18).all { GeoMath.distanceKm(LocationProvider.demoLocation, LatLng(it.latitude, it.longitude)) < 60 })
+    }
+
+    @Test
+    fun highwayStations_haveFastChargingAndPitStops() {
+        val highway = stations.filter { it.address.contains("Expressway") || it.address.contains("Highway") }
+        assertTrue(highway.size >= 15)
+        highway.forEach { s ->
+            assertTrue(s.name, chargers.any { it.stationId == s.id && it.connector.isDc && it.powerKw >= 60 })
+            assertTrue(s.name, s.nearbyPlaces.isNotEmpty() && "Restroom" in s.facilities)
+            assertEquals(s.name, null, s.opensAtMinute) // open 24 hours
         }
     }
 

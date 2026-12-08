@@ -73,19 +73,22 @@ object ChargingRepository {
         if (now - oldest >= STALE_AFTER_MILLIS) refreshAvailability(context, now)
     }
 
-    /** Inserts the demo stations the first time the app needs them. */
+    /** Inserts the demo stations the first time the app needs them, and any added since. */
     private suspend fun ensureSeeded(context: Context) {
         if (seedChecked) return
         seedMutex.withLock {
             if (seedChecked) return
             val database = EVCarDatabase.getInstance(context)
             val dao = database.chargingStationDao()
-            if (dao.countStations() == 0) {
-                val now = System.currentTimeMillis()
+            // Inserts only stations the database does not have yet, so stations added
+            // in a later app version appear without touching existing ones.
+            val existing = dao.getAll().map { it.station.id }.toSet()
+            val now = System.currentTimeMillis()
+            val missing = DemoStations.stations(now).filter { it.id !in existing }
+            if (missing.isNotEmpty()) {
                 val random = Random.Default
-                val stations = DemoStations.stations(now)
                 val chargersByStation = DemoStations.chargers().groupBy { it.stationId }
-                val simulated = stations.map { station ->
+                val simulated = missing.map { station ->
                     AvailabilitySimulator.simulate(
                         station, chargersByStation[station.id].orEmpty(), now, random
                     )

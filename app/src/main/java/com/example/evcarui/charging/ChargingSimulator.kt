@@ -37,9 +37,18 @@ object ChargingSimulator {
     private const val STEP_MINUTES = 0.25
     private const val MAX_MINUTES = 24 * 60.0
 
-    /** Charging power at [batteryPercent] for a charger rated [chargerKw]. */
-    fun powerKw(batteryPercent: Double, chargerKw: Double, isDc: Boolean): Double {
-        val peak = min(chargerKw, if (isDc) DemoVehicle.MAX_DC_KW else DemoVehicle.MAX_AC_KW)
+    /**
+     * Charging power at [batteryPercent] for a charger rated [chargerKw], limited by
+     * what the car accepts ([maxAcKw] / [maxDcKw]; the dashboard's car by default).
+     */
+    fun powerKw(
+        batteryPercent: Double,
+        chargerKw: Double,
+        isDc: Boolean,
+        maxAcKw: Double = DemoVehicle.MAX_AC_KW,
+        maxDcKw: Double = DemoVehicle.MAX_DC_KW
+    ): Double {
+        val peak = min(chargerKw, if (isDc) maxDcKw else maxAcKw)
         val soc = batteryPercent.coerceIn(0.0, 100.0)
         val factor = if (isDc) {
             when {
@@ -60,7 +69,9 @@ object ChargingSimulator {
         chargerKw: Double,
         isDc: Boolean,
         minutes: Double,
-        capacityKwh: Double = DemoVehicle.BATTERY_CAPACITY_KWH
+        capacityKwh: Double = DemoVehicle.BATTERY_CAPACITY_KWH,
+        maxAcKw: Double = DemoVehicle.MAX_AC_KW,
+        maxDcKw: Double = DemoVehicle.MAX_DC_KW
     ): ChargeState {
         var soc = startPercent
         var energy = 0.0
@@ -69,7 +80,7 @@ object ChargingSimulator {
 
         while (elapsed < limit && soc < targetPercent) {
             val dt = min(STEP_MINUTES, limit - elapsed)
-            val power = powerKw(soc, chargerKw, isDc)
+            val power = powerKw(soc, chargerKw, isDc, maxAcKw, maxDcKw)
             val gain = power * (dt / 60.0) / capacityKwh * 100.0
             if (soc + gain >= targetPercent) {
                 // Finish exactly at the target: use only part of this step
@@ -88,7 +99,7 @@ object ChargingSimulator {
         return ChargeState(
             batteryPercent = soc,
             energyKwh = energy,
-            powerKw = if (soc >= targetPercent) 0.0 else powerKw(soc, chargerKw, isDc),
+            powerKw = if (soc >= targetPercent) 0.0 else powerKw(soc, chargerKw, isDc, maxAcKw, maxDcKw),
             elapsedMinutes = elapsed,
             reachedTarget = soc >= targetPercent
         )
@@ -97,6 +108,18 @@ object ChargingSimulator {
     /** Simulated minutes needed to go from [startPercent] to [targetPercent]. */
     fun minutesToTarget(startPercent: Double, targetPercent: Double, chargerKw: Double, isDc: Boolean): Double =
         simulate(startPercent, targetPercent, chargerKw, isDc, MAX_MINUTES).elapsedMinutes
+
+    /** Charging from [startPercent] to [targetPercent] in a given car (used by the route planner). */
+    fun charge(
+        vehicle: com.example.evcarui.vehicle.VehicleModel,
+        startPercent: Double,
+        targetPercent: Double,
+        chargerKw: Double,
+        isDc: Boolean
+    ): ChargeState = simulate(
+        startPercent, targetPercent, chargerKw, isDc, MAX_MINUTES,
+        vehicle.batteryKwh, vehicle.maxAcKw, vehicle.maxDcKw
+    )
 
     /** Converts simulated minutes to real milliseconds, and back. */
     // Rounded up, so that at the returned instant the simulation has fully reached its target
