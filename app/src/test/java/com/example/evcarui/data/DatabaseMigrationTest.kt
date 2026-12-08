@@ -53,4 +53,34 @@ class DatabaseMigrationTest {
         }
         db.close()
     }
+
+    @Test
+    fun migrate2To3_addsSessionsTable_andKeepsStations() {
+        helper.createDatabase(testDb, 2).use { db ->
+            db.execSQL(
+                "INSERT INTO charging_stations (id, name, operator_name, address, latitude, longitude, " +
+                    "opens_at_minute, closes_at_minute, facilities, nearby_places, queue_length, availability_updated_at) " +
+                    "VALUES (1, 'S', 'Op', 'Addr', 3.1, 101.6, NULL, NULL, '', '', 0, 0)"
+            )
+        }
+        val db = helper.runMigrationsAndValidate(testDb, 3, true)
+        db.query("SELECT COUNT(*) FROM charging_stations").use { it.moveToFirst(); assertEquals(1, it.getInt(0)) }
+        db.query("SELECT COUNT(*) FROM charging_sessions").use { it.moveToFirst(); assertEquals(0, it.getInt(0)) }
+        db.close()
+    }
+
+    @Test
+    fun migrate1To3_inOneUpgrade_keepsActivityLogs() {
+        helper.createDatabase(testDb, 1).use { db ->
+            db.execSQL(
+                "INSERT INTO activity_logs (icon, activity_name, activity_status, timestamp_millis) " +
+                    "VALUES ('⚡', 'Engine activated', 'Activated', 1)"
+            )
+        }
+        val db = helper.runMigrationsAndValidate(testDb, 3, true)
+        db.query("SELECT activity_name FROM activity_logs").use {
+            it.moveToFirst(); assertEquals("Engine activated", it.getString(0))
+        }
+        db.close()
+    }
 }

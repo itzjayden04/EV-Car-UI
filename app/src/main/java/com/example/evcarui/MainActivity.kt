@@ -3,6 +3,8 @@ package com.example.evcarui
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
+import android.view.View
+import android.widget.ProgressBar
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
@@ -14,12 +16,24 @@ import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.drawerlayout.widget.DrawerLayout
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.example.evcarui.charging.ChargingFormat
+import com.example.evcarui.charging.ChargingHistoryActivity
+import com.example.evcarui.charging.ChargingSessionActivity
+import com.example.evcarui.charging.ChargingSessionRepository
 import com.example.evcarui.charging.ChargingStationsActivity
+import com.example.evcarui.charging.DemoVehicle
+import com.example.evcarui.charging.SessionStatus
+import com.example.evcarui.data.ChargingSessionEntity
 import com.example.evcarui.settings.SettingsRepository
 import com.example.evcarui.settings.UnitFormatter
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.navigation.NavigationView
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -55,15 +69,15 @@ class MainActivity : AppCompatActivity() {
         setUpVehicleControls()
 
         // Shortcut card: Charging Stations
-        findViewById<android.view.View>(R.id.cardFindChargers).setOnClickListener {
+        findViewById<View>(R.id.cardFindChargers).setOnClickListener {
             open(ChargingStationsActivity::class.java)
         }
+
+        observeChargingSession()
     } // End of onCreate()
 
     override fun onResume() {
         super.onResume()
-        // Units may have been changed in Settings while this screen was hidden
-        showVehicleInformation()
         navigationView.setCheckedItem(R.id.nav_dashboard)
     }
 
@@ -84,6 +98,7 @@ class MainActivity : AppCompatActivity() {
             when (menuItem.itemId) {
                 R.id.nav_dashboard -> Unit // already here
                 R.id.nav_charging -> open(ChargingStationsActivity::class.java)
+                R.id.nav_charging_history -> open(ChargingHistoryActivity::class.java)
                 R.id.nav_activity -> open(ActivityLogsActivity::class.java)
                 R.id.nav_settings -> open(SettingsActivity::class.java)
                 R.id.nav_about -> open(AboutActivity::class.java)
@@ -114,16 +129,87 @@ class MainActivity : AppCompatActivity() {
     // Vehicle information
     // ---------------------------------------------------------------------
 
-    /** Shows range and outside temperature in the units chosen in Settings. */
-    private fun showVehicleInformation() {
+    /**
+     * Battery, range and outside temperature, in the units chosen in Settings.
+     * While charging, the battery rises live with the session.
+     */
+    private fun showVehicleInformation(batteryPercent: Double) {
+        val shown = ChargingFormat.percent(batteryPercent)
+        findViewById<TextView>(R.id.tvBatteryPercentage).text = getString(R.string.battery_percentage, shown)
+        findViewById<ProgressBar>(R.id.pbBattery).progress = shown
         tvVehicleRange.text = getString(
             R.string.vehicle_range,
-            UnitFormatter.formatDistance(DEMO_RANGE_KM, settings.distanceUnit)
+            UnitFormatter.formatDistance(DemoVehicle.FULL_RANGE_KM * batteryPercent / 100.0, settings.distanceUnit)
         )
         tvOutsideTemperature.text = getString(
             R.string.outside_temperature,
             UnitFormatter.formatTemperature(DEMO_OUTSIDE_TEMPERATURE_C, settings.temperatureUnit)
         )
+    }
+
+    // ---------------------------------------------------------------------
+    // Active charging session
+    // ---------------------------------------------------------------------
+
+    /** Ticks every second while the dashboard is visible, so a running charge is shown live. */
+    private fun observeChargingSession() {
+        val ticker = flow {
+            while (true) {
+                emit(System.currentTimeMillis())
+                delay(1_000L)
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                ChargingSessionRepository.observeActive(this@MainActivity)
+                    .combine(ticker) { session, now -> session to now }
+                    .collect { (session, now) ->
+                        if (session != null && session.status != SessionStatus.COMPLETED) {
+                            ChargingSessionRepository.sync(this@MainActivity, now)
+                        }
+                        val live = session?.takeIf { it.status == SessionStatus.CHARGING }
+                            ?.let { ChargingSessionRepository.liveState(it, now)?.batteryPercent }
+                        showVehicleInformation(live ?: vehicleState.batteryPercent)
+                        showSessionCard(session, now)
+                    }
+            }
+        }
+    }
+
+    private fun showSessionCard(session: ChargingSessionEntity?, now: Long) {
+        val card = findViewById<View>(R.id.cardChargingSession)
+        if (session == null) {
+            card.visibility = View.GONE
+            return
+        }
+        card.visibility = View.VISIBLE
+        card.setOnClickListener { startActivity(ChargingSessionActivity.intent(this, session.id)) }
+
+        val progress = findViewById<ProgressBar>(R.id.pbSessionCard)
+        findViewById<TextView>(R.id.tvSessionCardSubtitle).text = "${session.stationName} · ${session.chargerLabel}"
+        findViewById<TextView>(R.id.tvSessionCardTitle).text = when (session.status) {
+            SessionStatus.RESERVED -> {
+                progress.visibility = View.GONE
+                val seconds = (((session.reservationExpiresAt ?: now) - now + 999) / 1000).coerceAtLeast(0)
+                getString(
+                    R.string.dashboard_session_reserved,
+                    getString(R.string.session_countdown, (seconds / 60).toInt(), (seconds % 60).toInt())
+                )
+            }
+            SessionStatus.CHARGING -> {
+                val battery = ChargingSessionRepository.liveState(session, now)?.batteryPercent ?: 0.0
+                progress.visibility = View.VISIBLE
+                progress.progress = (battery * 10).toInt()
+                getString(
+                    R.string.dashboard_session_charging,
+                    ChargingFormat.percent(battery), session.targetBatteryPercent ?: 100
+                )
+            }
+            else -> {
+                progress.visibility = View.GONE
+                getString(R.string.dashboard_session_completed, ChargingFormat.price(session.total ?: 0.0))
+            }
+        }
     }
 
     // ---------------------------------------------------------------------
@@ -236,8 +322,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
-        // Demonstration values until real vehicle data is connected
-        private const val DEMO_RANGE_KM = 320.0
+        // Demonstration value (the temperature is not connected to a sensor)
         private const val DEMO_OUTSIDE_TEMPERATURE_C = 28.0
 
         private const val NOTIFICATION_ID_ALARM = 1001

@@ -24,15 +24,7 @@ class ChargingRepositoryTest {
     @After
     fun tearDown() {
         // Reset singletons so the next test starts with a fresh database
-        ChargingRepository::class.java.getDeclaredField("seedChecked").apply {
-            isAccessible = true
-            setBoolean(ChargingRepository, false)
-        }
-        EVCarDatabase::class.java.getDeclaredField("instance").apply {
-            isAccessible = true
-            (get(null) as EVCarDatabase?)?.close()
-            set(null, null)
-        }
+        com.example.evcarui.TestSingletons.reset()
     }
 
     @Test

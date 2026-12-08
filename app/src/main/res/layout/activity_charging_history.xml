@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- Past sessions with totals; tap a session to see its receipt -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/historyMain"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ev_background"
+    android:orientation="vertical"
+    android:paddingHorizontal="20dp"
+    android:paddingTop="20dp">
+
+    <TextView
+        android:id="@+id/btnBack"
+        style="@style/EVCarUI.BackButton" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="@string/history_title"
+        android:textColor="@color/ev_text_primary"
+        android:textSize="28sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="@string/history_subtitle"
+        android:textColor="@color/ev_text_secondary"
+        android:textSize="14sp" />
+
+    <!-- Totals of paid sessions -->
+    <androidx.cardview.widget.CardView
+        style="@style/EVCarUI.Card"
+        android:layout_marginTop="20dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="6dp">
+
+            <LinearLayout style="@style/EVCarUI.StatColumn">
+
+                <TextView
+                    android:id="@+id/tvTotalSessions"
+                    style="@style/EVCarUI.StatValue"
+                    tools:text="4" />
+
+                <TextView
+                    style="@style/EVCarUI.StatLabel"
+                    android:text="@string/history_sessions" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/EVCarUI.StatColumn">
+
+                <TextView
+                    android:id="@+id/tvTotalEnergy"
+                    style="@style/EVCarUI.StatValue"
+                    tools:text="58.2 kWh" />
+
+                <TextView
+                    style="@style/EVCarUI.StatLabel"
+                    android:text="@string/history_energy" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/EVCarUI.StatColumn">
+
+                <TextView
+                    android:id="@+id/tvTotalSpent"
+                    style="@style/EVCarUI.StatValue"
+                    android:textColor="@color/ev_purple"
+                    tools:text="RM 71.40" />
+
+                <TextView
+                    style="@style/EVCarUI.StatLabel"
+                    android:text="@string/history_spent" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="12dp"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvHistory"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="20dp"
+            tools:listitem="@layout/item_charging_history" />
+
+        <TextView
+            android:id="@+id/tvHistoryEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="48dp"
+            android:gravity="center"
+            android:lineSpacingExtra="4dp"
+            android:text="@string/history_empty"
+            android:textColor="@color/ev_text_secondary"
+            android:textSize="14sp"
+            android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

@@ -17,7 +17,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.evcarui.R
+import com.example.evcarui.VehicleStateRepository
 import com.example.evcarui.applySystemBarInsetsAsPadding
+import com.example.evcarui.data.ChargingSessionEntity
 import com.example.evcarui.data.ChargerEntity
 import com.example.evcarui.settings.DistanceUnit
 import com.example.evcarui.settings.SettingsRepository
@@ -35,6 +37,7 @@ class StationDetailsActivity : AppCompatActivity() {
 
     private lateinit var distanceUnit: DistanceUnit
     private lateinit var userLocation: LatLng
+    private var busy = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,30 +61,30 @@ class StationDetailsActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                ChargingRepository.observeStation(this@StationDetailsActivity, stationId)
-                    .combine(clock) { item, now ->
-                        item?.let {
-                            // No filter here: the details show every charger
-                            StationSummaries.summarize(
-                                it, userLocation, StationFilter(), now, ChargingFormat.minuteOfDay(now)
-                            )
-                        }
-                    }
-                    .collect { summary ->
-                        if (summary == null) {
+                combine(
+                    ChargingRepository.observeStation(this@StationDetailsActivity, stationId),
+                    ChargingSessionRepository.observeActive(this@StationDetailsActivity),
+                    clock
+                ) { item, active, now ->
+                    // No filter here: the details show every charger
+                    item?.let {
+                        StationSummaries.summarize(it, userLocation, StationFilter(), now, ChargingFormat.minuteOfDay(now))
+                    }?.let { summary -> summary to active }
+                }.collect { result ->
+                        if (result == null) {
                             Toast.makeText(
                                 this@StationDetailsActivity, R.string.station_not_found, Toast.LENGTH_SHORT
                             ).show()
                             finish()
                         } else {
-                            render(summary)
+                            render(result.first, result.second)
                         }
                     }
             }
         }
     }
 
-    private fun render(summary: StationSummary) {
+    private fun render(summary: StationSummary, activeSession: ChargingSessionEntity?) {
         val station = summary.station
 
         findViewById<TextView>(R.id.tvDetailName).text = station.name
@@ -105,7 +108,8 @@ class StationDetailsActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tvDetailUpdated).text =
             getString(R.string.station_updated_at, ChargingFormat.time(this, station.availabilityUpdatedAt))
 
-        renderChargers(summary.chargers)
+        renderChargers(summary.chargers, activeSession)
+        renderSessionActions(summary, activeSession)
 
         // Information
         val hours = ChargingFormat.openingHours(this, station.opensAtMinute, station.closesAtMinute)
@@ -133,7 +137,7 @@ class StationDetailsActivity : AppCompatActivity() {
         }
     }
 
-    private fun renderChargers(chargers: List<ChargerEntity>) {
+    private fun renderChargers(chargers: List<ChargerEntity>, activeSession: ChargingSessionEntity?) {
         val container = findViewById<LinearLayout>(R.id.containerChargers)
         container.removeAllViews()
         chargers.forEachIndexed { index, charger ->
@@ -159,13 +163,94 @@ class StationDetailsActivity : AppCompatActivity() {
 
             val freeAt = row.findViewById<TextView>(R.id.tvChargerFreeAt)
             val until = charger.occupiedUntilMillis
-            if (charger.status == ChargerStatus.OCCUPIED && until != null) {
+            val yours = activeSession?.takeIf {
+                it.chargerId == charger.id &&
+                    (it.status == SessionStatus.RESERVED || it.status == SessionStatus.CHARGING)
+            }
+            if (yours != null) {
+                // The user's own charger: say so instead of "In use"
+                row.findViewById<TextView>(R.id.tvChargerStatus).apply {
+                    setText(
+                        if (yours.status == SessionStatus.RESERVED) R.string.station_charger_yours_reserved
+                        else R.string.station_charger_yours_charging
+                    )
+                    setTextColor(ContextCompat.getColor(this@StationDetailsActivity, R.color.ev_purple))
+                }
+                freeAt.visibility = View.GONE
+            } else if (charger.status == ChargerStatus.OCCUPIED && until != null) {
                 freeAt.visibility = View.VISIBLE
                 freeAt.text = getString(R.string.station_charger_free_at, ChargingFormat.time(this, until))
             } else {
                 freeAt.visibility = View.GONE
             }
             container.addView(row)
+        }
+    }
+
+    /** Reserve / Start charging buttons, or a shortcut to the session already in progress. */
+    private fun renderSessionActions(summary: StationSummary, activeSession: ChargingSessionEntity?) {
+        val actions = findViewById<View>(R.id.groupSessionActions)
+        val viewSession = findViewById<MaterialButton>(R.id.btnViewSession)
+        val hint = findViewById<TextView>(R.id.tvSessionHint)
+
+        if (activeSession != null) {
+            actions.visibility = View.GONE
+            viewSession.visibility = View.VISIBLE
+            viewSession.setOnClickListener {
+                startActivity(ChargingSessionActivity.intent(this, activeSession.id))
+            }
+            hint.text = if (activeSession.stationId == summary.station.id) getString(R.string.station_session_here)
+            else getString(R.string.station_session_elsewhere, activeSession.stationName)
+            return
+        }
+
+        val free = summary.chargers.filter { it.status == ChargerStatus.AVAILABLE }
+        val canStart = free.isNotEmpty() && summary.isOpenNow
+        actions.visibility = View.VISIBLE
+        viewSession.visibility = View.GONE
+        hint.text = if (canStart)
+            getString(R.string.station_reserve_hint, ChargingFormat.price(PaymentCalculator.RESERVATION_FEE_RM))
+        else if (!summary.isOpenNow) getString(R.string.station_closed_now)
+        else getString(R.string.station_no_free_chargers)
+
+        findViewById<MaterialButton>(R.id.btnReserve).apply {
+            isEnabled = canStart
+            setOnClickListener {
+                SessionDialogs.pickCharger(this@StationDetailsActivity, free) { charger ->
+                    perform { ChargingSessionRepository.reserve(this@StationDetailsActivity, charger.id) }
+                }
+            }
+        }
+        findViewById<MaterialButton>(R.id.btnStartCharging).apply {
+            isEnabled = canStart
+            setOnClickListener {
+                SessionDialogs.pickCharger(this@StationDetailsActivity, free) { charger ->
+                    val battery = VehicleStateRepository(this@StationDetailsActivity).batteryPercent
+                    SessionDialogs.pickTarget(this@StationDetailsActivity, battery) { target ->
+                        perform {
+                            ChargingSessionRepository.startCharging(this@StationDetailsActivity, charger.id, target)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** Runs a session action, then opens the session screen or explains why it failed. */
+    private fun perform(action: suspend () -> SessionResult) {
+        if (busy) return
+        busy = true
+        lifecycleScope.launch {
+            try {
+                when (val result = action()) {
+                    is SessionResult.Success ->
+                        startActivity(ChargingSessionActivity.intent(this@StationDetailsActivity, result.sessionId))
+                    is SessionResult.Failure ->
+                        Toast.makeText(this@StationDetailsActivity, result.message, Toast.LENGTH_LONG).show()
+                }
+            } finally {
+                busy = false
+            }
         }
     }
 

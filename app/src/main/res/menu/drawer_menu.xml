@@ -13,6 +13,10 @@
             android:title="@string/nav_charging_stations" />
 
         <item
+            android:id="@+id/nav_charging_history"
+            android:title="@string/nav_charging_history" />
+
+        <item
             android:id="@+id/nav_activity"
             android:title="@string/nav_activity_logs" />
 

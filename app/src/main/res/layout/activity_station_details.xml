@@ -132,6 +132,47 @@
                 android:orientation="vertical" />
         </androidx.cardview.widget.CardView>
 
+        <!-- Reserve / start charging, or a link to the user's active session -->
+        <LinearLayout
+            android:id="@+id/groupSessionActions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnReserve"
+                style="@style/EVCarUI.SecondaryButton"
+                android:layout_width="0dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:text="@string/station_reserve" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnStartCharging"
+                style="@style/EVCarUI.PrimaryButton"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="@string/station_start_charging" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnViewSession"
+            style="@style/EVCarUI.PrimaryButton"
+            android:layout_marginTop="16dp"
+            android:text="@string/station_view_session"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvSessionHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginHorizontal="4dp"
+            android:textColor="@color/ev_text_secondary"
+            android:textSize="12sp"
+            tools:text="Reserve holds a free charger for 15 minutes (RM 1.00 fee)." />
+
         <!-- ================= Information ================= -->
         <TextView
             style="@style/EVCarUI.SectionHeading"
@@ -217,13 +258,9 @@
         <!-- Directions in the user's maps app -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnNavigate"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
+            style="@style/EVCarUI.SecondaryButton"
             android:layout_marginTop="24dp"
-            android:text="@string/station_navigate"
-            android:textAllCaps="false"
-            android:textSize="16sp"
-            app:cornerRadius="16dp" />
+            android:text="@string/station_navigate" />
 
         <TextView
             android:layout_width="match_parent"

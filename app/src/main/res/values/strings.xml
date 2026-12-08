@@ -12,7 +12,8 @@
     <string name="vehicle_status">Your vehicle</string>
 
     <!-- Battery information -->
-    <string name="battery_percentage">85% Battery</string>
+    <!-- %1$d is the battery level, e.g. "85% Battery" -->
+    <string name="battery_percentage">%1$d%% Battery</string>
 
     <!-- Vehicle range; %1$s is a formatted distance such as "320 km" -->
     <string name="vehicle_range">Range: %1$s</string>
@@ -91,7 +92,7 @@
     <string name="about_section_description">About the app</string>
     <string name="about_description">EV Car UI is a smart electric-vehicle companion app. It lets you control your vehicle, review its activity history and personalise how information is displayed. New modules for charging, route planning, vehicle health, community reports and an AI assistant are being added.</string>
     <string name="about_section_features">Main features</string>
-    <string name="about_features">• Vehicle dashboard with battery level and driving range\n• Remote controls: engine, trunk, alarm and lock\n• Activity Logs with timestamps, stored in a local database\n• Dark Mode, distance and temperature units\n• Charging station map and list with filters, availability and queue estimates\n• Notification and charging-connector preferences</string>
+    <string name="about_features">• Vehicle dashboard with battery level and driving range\n• Remote controls: engine, trunk, alarm and lock\n• Activity Logs with timestamps, stored in a local database\n• Dark Mode, distance and temperature units\n• Charging station map and list with filters, availability and queue estimates\n• Charger reservations, simulated charging sessions, payments and charging history\n• Notification and charging-connector preferences</string>
     <string name="about_section_developer">Developer</string>
     <string name="about_developer">Kow Yong Chen\nUniversity project — not for commercial use</string>
     <string name="about_section_technologies">Technologies used</string>
@@ -101,6 +102,7 @@
 
     <!-- Charging stations: list and map -->
     <string name="nav_charging_stations">Charging Stations</string>
+    <string name="nav_charging_history">Charging History</string>
     <string name="charging_title">Charging Stations</string>
     <string name="charging_demo_badge">Demo data</string>
     <string name="charging_refresh">Refresh availability</string>
@@ -172,8 +174,106 @@ Try removing a filter.</string>
     <string name="station_no_maps_app">No maps app is installed.</string>
     <string name="station_not_found">This station no longer exists.</string>
     <string name="station_updated_at">Availability updated at %1$s</string>
-    <string name="station_demo_note">All station information is demonstration data. Live availability, reservations and payments will need a charging-network provider.</string>
+    <string name="station_demo_note">All station information is demonstration data, and reservations, charging and payments are simulated. A real version would need a charging-network provider.</string>
     <string name="station_place_distance">%1$s · %2$s</string>
+
+    <!-- Charging session errors -->
+    <string name="session_error_active_exists">You already have an active reservation or session. Finish it first.</string>
+    <string name="session_error_charger_unavailable">This charger is no longer available. Please choose another.</string>
+    <string name="session_error_target_too_low">The target must be above the current battery level.</string>
+    <string name="session_error_not_found">This session no longer exists.</string>
+    <string name="session_error_invalid_state">This action is not possible right now.</string>
+    <string name="session_error_reservation_expired">Your reservation has expired.</string>
+
+    <!-- Station details: session actions -->
+    <string name="station_reserve">Reserve</string>
+    <string name="station_start_charging">Start charging</string>
+    <string name="station_view_session">View your session</string>
+    <string name="station_choose_charger">Choose a charger</string>
+    <string name="station_charger_option">%1$s · %2$s kW · %3$s · RM %4$s/kWh</string>
+    <string name="station_reserve_hint">Reserve holds a free charger for 15 minutes (RM %1$s fee). You can also start charging straight away.</string>
+    <string name="station_no_free_chargers">No charger is free right now. Check back later or choose another station.</string>
+    <string name="station_session_here">You have an active session at this station.</string>
+    <string name="station_session_elsewhere">You have an active session at %1$s. Finish it before starting another.</string>
+    <string name="station_charger_yours_reserved">Reserved by you</string>
+    <string name="station_charger_yours_charging">Charging your car</string>
+
+    <!-- Charging session screen -->
+    <string name="session_title">Charging session</string>
+    <string name="session_status_reserved">Reserved</string>
+    <string name="session_status_charging">Charging</string>
+    <string name="session_status_completed">Awaiting payment</string>
+    <string name="session_status_paid">Paid</string>
+    <string name="session_status_cancelled">Cancelled</string>
+    <string name="session_status_expired">Expired</string>
+    <string name="session_charger_line">%1$s · %2$s · %3$s kW · RM %4$s/kWh</string>
+    <string name="session_section_reservation">Reservation</string>
+    <string name="session_section_charging">Live charging</string>
+    <string name="session_section_summary">Summary</string>
+    <string name="session_section_payment">Payment method</string>
+    <string name="session_countdown">%1$d:%2$02d</string>
+    <string name="session_reserved_until">Your charger is held until %1$s. Plug in and start charging before then.</string>
+    <string name="session_reserved_fee">A reservation fee of RM %1$s is added to your bill.</string>
+    <string name="session_cancel_reservation">Cancel reservation</string>
+    <string name="session_cancel_confirm_title">Cancel this reservation?</string>
+    <string name="session_cancel_confirm_message">The charger will be released for other drivers. No fee is charged.</string>
+    <string name="session_cancel_confirm">Cancel reservation</string>
+    <string name="session_keep">Keep</string>
+    <string name="session_target_title">Charge to (battery now %1$d%%)</string>
+    <string name="session_target_option">%1$d%%</string>
+    <string name="session_target_recommended">%1$d%% (recommended for daily use)</string>
+    <string name="session_battery_full">Your battery is already full.</string>
+    <string name="session_target">Target %1$d%%</string>
+    <string name="session_label_power">Power</string>
+    <string name="session_label_energy">Energy added</string>
+    <string name="session_label_cost">Cost so far</string>
+    <string name="session_label_time_left">Time to target</string>
+    <string name="session_value_kw">%1$s kW</string>
+    <string name="session_value_kwh">%1$s kWh</string>
+    <string name="session_value_rm">RM %1$s</string>
+    <string name="session_minutes">%1$d min</string>
+    <string name="session_hours_minutes">%1$d h %2$d min</string>
+    <string name="session_target_reached">Target reached</string>
+    <string name="session_demo_speed">Demo speed: 1 second = 1 minute of charging</string>
+    <string name="session_stop">Stop charging</string>
+    <string name="session_stop_confirm_title">Stop charging now?</string>
+    <string name="session_stop_confirm_message">You will pay for the energy added so far.</string>
+    <string name="session_stop_confirm">Stop</string>
+    <string name="session_row_battery">Battery</string>
+    <string name="session_row_battery_value">%1$d%% → %2$d%%</string>
+    <string name="session_row_duration">Charging time</string>
+    <string name="session_row_energy">Energy (%1$s kWh × RM %2$s)</string>
+    <string name="session_row_reservation">Reservation fee</string>
+    <string name="session_row_subtotal">Subtotal</string>
+    <string name="session_row_sst" formatted="false">SST (8%)</string>
+    <string name="session_row_total">Total</string>
+    <string name="session_pay">Pay RM %1$s</string>
+    <string name="session_payment_simulated">Simulated payment for demonstration. No money is charged.</string>
+    <string name="session_receipt_title">Payment successful</string>
+    <string name="session_receipt_reference">Reference: %1$s</string>
+    <string name="session_receipt_paid_with">%1$s · %2$s</string>
+    <string name="session_done">Done</string>
+    <string name="session_view_history">View charging history</string>
+    <string name="session_cancelled_message">This reservation was cancelled. No fee was charged.</string>
+    <string name="session_expired_message">This reservation expired after 15 minutes without charging. No fee was charged.</string>
+    <string name="session_find_another">Find a charger</string>
+    <string name="session_complete_notification_title">Charging complete</string>
+    <string name="session_complete_notification_message">Your car reached %1$d%% at %2$s. Open the app to pay.</string>
+
+    <!-- Charging history -->
+    <string name="history_title">Charging History</string>
+    <string name="history_subtitle">Your reservations, charging sessions and receipts</string>
+    <string name="history_sessions">Sessions</string>
+    <string name="history_energy">Energy</string>
+    <string name="history_spent">Spent</string>
+    <string name="history_empty">No charging sessions yet.\nReserve a charger or start charging from a station\'s details.</string>
+    <string name="history_item_detail">%1$s · %2$s</string>
+    <string name="history_no_charge">No charge</string>
+
+    <!-- Dashboard: active session card -->
+    <string name="dashboard_session_reserved">Charger reserved · %1$s left</string>
+    <string name="dashboard_session_charging">Charging · %1$d%% → %2$d%%</string>
+    <string name="dashboard_session_completed">Charging finished · Pay RM %1$s</string>
 
     <!-- Dashboard shortcut -->
     <string name="dashboard_find_chargers">Find charging stations</string>
