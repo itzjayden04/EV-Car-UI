@@ -87,4 +87,44 @@
         <item name="android:textColor">@color/ev_text_primary</item>
         <item name="android:textSize">14sp</item>
     </style>
+
+    <!-- Small purple "Demo data" label -->
+    <style name="EVCarUI.DemoBadge">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_demo_badge</item>
+        <item name="android:paddingHorizontal">8dp</item>
+        <item name="android:paddingVertical">2dp</item>
+        <item name="android:textColor">@color/ev_purple</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Filter chip that opens a dialog (shows a dropdown arrow) -->
+    <style name="EVCarUI.DropdownChip" parent="Widget.Material3.Chip.Filter">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:checkable">true</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="closeIcon">@drawable/ic_arrow_drop_down</item>
+        <item name="closeIconVisible">true</item>
+        <item name="closeIconTint">@color/ev_purple</item>
+    </style>
+
+    <!-- Label / value row in the station details -->
+    <style name="EVCarUI.InfoLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/ev_text_secondary</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="EVCarUI.InfoValue">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:layout_marginBottom">12dp</item>
+        <item name="android:textColor">@color/ev_text_primary</item>
+        <item name="android:textSize">15sp</item>
+    </style>
 </resources>

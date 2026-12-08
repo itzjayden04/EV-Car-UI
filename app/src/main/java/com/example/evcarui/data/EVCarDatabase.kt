@@ -1,29 +1,45 @@
 package com.example.evcarui.data
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
 
 /**
  * The application's single Room (SQLite) database.
  *
- * New tables (vehicles, charging stations, sessions, routes...) are added to
- * [entities] as their features are built. Each schema change must bump [version]
- * and ship a Migration (or an AutoMigration) so existing users keep their data;
- * exported schemas are written to app/schemas/ for that purpose.
+ * New tables are added to [entities] as their features are built. Each schema
+ * change bumps [version] and ships a migration so existing users keep their data;
+ * exported schemas in app/schemas/ let Room generate and test those migrations.
+ *
+ * Version history:
+ * 1. activity_logs
+ * 2. + charging_stations, chargers (Phase 3)
  */
 @Database(
-    entities = [ActivityLogEntity::class],
-    version = 1,
-    exportSchema = true
+    entities = [
+        ActivityLogEntity::class,
+        ChargingStationEntity::class,
+        ChargerEntity::class
+    ],
+    version = 2,
+    exportSchema = true,
+    autoMigrations = [
+        // Only new tables were added, so Room can generate this migration itself
+        AutoMigration(from = 1, to = 2)
+    ]
 )
+@TypeConverters(Converters::class)
 abstract class EVCarDatabase : RoomDatabase() {
 
     abstract fun activityLogDao(): ActivityLogDao
 
+    abstract fun chargingStationDao(): ChargingStationDao
+
     companion object {
-        private const val DATABASE_NAME = "ev_car.db"
+        const val DATABASE_NAME = "ev_car.db"
 
         @Volatile
         private var instance: EVCarDatabase? = null

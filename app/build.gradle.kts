@@ -29,6 +29,14 @@ android {
         unitTests.isIncludeAndroidResources = true
     }
 
+    // Exported Room schemas, readable by database migration tests.
+    // Robolectric (JVM) tests only see the app's own assets, so the schemas are
+    // added to debug builds; release builds do not contain them.
+    sourceSets {
+        getByName("debug").assets.srcDir("$projectDir/schemas")
+        getByName("androidTest").assets.srcDir("$projectDir/schemas")
+    }
+
     buildTypes {
         release {
             optimization {
@@ -56,6 +64,9 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
+    // OpenStreetMap map view (no API key needed)
+    implementation(libs.osmdroid.android)
+
     // Coroutines and lifecycle-aware scopes
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -64,6 +75,7 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core.ktx)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.androidx.room.testing)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.room.testing)

@@ -91,12 +91,93 @@
     <string name="about_section_description">About the app</string>
     <string name="about_description">EV Car UI is a smart electric-vehicle companion app. It lets you control your vehicle, review its activity history and personalise how information is displayed. New modules for charging, route planning, vehicle health, community reports and an AI assistant are being added.</string>
     <string name="about_section_features">Main features</string>
-    <string name="about_features">• Vehicle dashboard with battery level and driving range\n• Remote controls: engine, trunk, alarm and lock\n• Activity Logs with timestamps, stored in a local database\n• Dark Mode, distance and temperature units\n• Notification and charging-connector preferences</string>
+    <string name="about_features">• Vehicle dashboard with battery level and driving range\n• Remote controls: engine, trunk, alarm and lock\n• Activity Logs with timestamps, stored in a local database\n• Dark Mode, distance and temperature units\n• Charging station map and list with filters, availability and queue estimates\n• Notification and charging-connector preferences</string>
     <string name="about_section_developer">Developer</string>
     <string name="about_developer">Kow Yong Chen\nUniversity project — not for commercial use</string>
     <string name="about_section_technologies">Technologies used</string>
-    <string name="about_technologies">• Kotlin\n• Android SDK with Material Design 3\n• Room database (SQLite)\n• SharedPreferences\n• Kotlin Coroutines and Flow\n• RecyclerView</string>
+    <string name="about_technologies">• Kotlin\n• Android SDK with Material Design 3\n• Room database (SQLite)\n• SharedPreferences\n• Kotlin Coroutines and Flow\n• RecyclerView\n• osmdroid (OpenStreetMap)</string>
     <string name="about_copyright">© 2026 Kow Yong Chen. All rights reserved.</string>
+
+
+    <!-- Charging stations: list and map -->
+    <string name="nav_charging_stations">Charging Stations</string>
+    <string name="charging_title">Charging Stations</string>
+    <string name="charging_demo_badge">Demo data</string>
+    <string name="charging_refresh">Refresh availability</string>
+    <string name="charging_refreshed">Availability updated</string>
+    <string name="charging_view_map">Map</string>
+    <string name="charging_view_list">List</string>
+    <string name="charging_location_device">Sorted by distance from your location</string>
+    <string name="charging_location_no_permission">Location is off for this app. Distances are from KL Sentral (demo location).</string>
+    <string name="charging_location_unavailable">Your location could not be found. Distances are from KL Sentral (demo location).</string>
+    <string name="charging_location_too_far">You are outside the demo area (Klang Valley). Distances are from KL Sentral (demo location).</string>
+    <string name="charging_enable_location">Use my location</string>
+    <string name="charging_location_settings_hint">Location permission is turned off. Allow it in the app settings.</string>
+    <string name="charging_locating">Finding your location…</string>
+    <plurals name="charging_result_count">
+        <item quantity="one">%d station</item>
+        <item quantity="other">%d stations</item>
+    </plurals>
+    <string name="charging_no_results">No stations match these filters.
+Try removing a filter.</string>
+    <string name="charging_load_failed">Could not load charging stations. Please try again.</string>
+
+    <!-- Filters -->
+    <string name="filter_available_now">Available now</string>
+    <string name="filter_connector">Connector</string>
+    <string name="filter_level">Level</string>
+    <string name="filter_power">Power</string>
+    <string name="filter_clear">Clear filters</string>
+    <string name="filter_connector_title">Connector types</string>
+    <string name="filter_level_title">Charging levels</string>
+    <string name="filter_power_title">Minimum power</string>
+    <string name="filter_power_any">Any power</string>
+    <string name="filter_power_at_least">%1$s kW or more</string>
+    <string name="filter_apply">Apply</string>
+    <string name="filter_any">Any</string>
+
+    <!-- Station card and details -->
+    <string name="station_available_count">%1$d of %2$d available</string>
+    <string name="station_all_out_of_service">Out of service</string>
+    <string name="station_wait_none">No wait</string>
+    <string name="station_wait_minutes">~%1$d min wait</string>
+    <string name="station_wait_hours">~%1$d h %2$d min wait</string>
+    <plurals name="station_queue">
+        <item quantity="one">%d vehicle waiting</item>
+        <item quantity="other">%d vehicles waiting</item>
+    </plurals>
+    <string name="station_up_to_power">Up to %1$s kW</string>
+    <string name="station_price_from">from RM %1$s/kWh</string>
+    <string name="station_price_range">RM %1$s – %2$s per kWh</string>
+    <string name="station_price_single">RM %1$s per kWh</string>
+    <string name="station_open_24h">Open 24 hours</string>
+    <string name="station_hours">%1$s – %2$s</string>
+    <string name="station_open_now">Open now</string>
+    <string name="station_closed_now">Closed now</string>
+    <string name="station_distance_away">%1$s away</string>
+    <string name="station_section_availability">Availability</string>
+    <string name="station_section_info">Information</string>
+    <string name="station_section_chargers">Chargers</string>
+    <string name="station_section_facilities">Facilities</string>
+    <string name="station_section_nearby">Nearby</string>
+    <string name="station_info_hours">Opening hours</string>
+    <string name="station_info_price">Price</string>
+    <string name="station_info_speed">Charging speed</string>
+    <string name="station_info_address">Address</string>
+    <string name="station_charger_status_available">Available</string>
+    <string name="station_charger_status_occupied">In use</string>
+    <string name="station_charger_status_out_of_service">Out of service</string>
+    <string name="station_charger_free_at">Expected free at %1$s</string>
+    <string name="station_navigate">Get directions</string>
+    <string name="station_no_maps_app">No maps app is installed.</string>
+    <string name="station_not_found">This station no longer exists.</string>
+    <string name="station_updated_at">Availability updated at %1$s</string>
+    <string name="station_demo_note">All station information is demonstration data. Live availability, reservations and payments will need a charging-network provider.</string>
+    <string name="station_place_distance">%1$s · %2$s</string>
+
+    <!-- Dashboard shortcut -->
+    <string name="dashboard_find_chargers">Find charging stations</string>
+    <string name="dashboard_find_chargers_subtitle">Nearby chargers, availability and prices</string>
 
     <!-- Notifications -->
     <string name="notification_channel_vehicle">Vehicle alerts</string>
