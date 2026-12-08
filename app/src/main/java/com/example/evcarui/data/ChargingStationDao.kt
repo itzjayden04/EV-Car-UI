@@ -26,6 +26,12 @@ interface ChargingStationDao {
     @Query("SELECT * FROM charging_stations")
     suspend fun getAll(): List<StationWithChargers>
 
+    @Query("SELECT * FROM chargers WHERE id = :chargerId")
+    suspend fun getCharger(chargerId: Long): ChargerEntity?
+
+    @Query("SELECT * FROM charging_stations WHERE id = :stationId")
+    suspend fun getStation(stationId: Long): ChargingStationEntity?
+
     @Query("SELECT COUNT(*) FROM charging_stations")
     suspend fun countStations(): Int
 

@@ -175,6 +175,14 @@ Try removing a filter.</string>
     <string name="station_demo_note">All station information is demonstration data. Live availability, reservations and payments will need a charging-network provider.</string>
     <string name="station_place_distance">%1$s · %2$s</string>
 
+    <!-- Charging session errors -->
+    <string name="session_error_active_exists">You already have an active reservation or session. Finish it first.</string>
+    <string name="session_error_charger_unavailable">This charger is no longer available. Please choose another.</string>
+    <string name="session_error_target_too_low">The target must be above the current battery level.</string>
+    <string name="session_error_not_found">This session no longer exists.</string>
+    <string name="session_error_invalid_state">This action is not possible right now.</string>
+    <string name="session_error_reservation_expired">Your reservation has expired.</string>
+
     <!-- Dashboard shortcut -->
     <string name="dashboard_find_chargers">Find charging stations</string>
     <string name="dashboard_find_chargers_subtitle">Nearby chargers, availability and prices</string>

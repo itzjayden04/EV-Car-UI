@@ -48,12 +48,20 @@ object ChargingRepository {
         ensureSeeded(context)
         val database = EVCarDatabase.getInstance(context)
         val dao = database.chargingStationDao()
+        // The user's own reserved / in-use charger must stay taken
+        val locked = ChargingSessionRepository.lockedCharger(context)
         database.withTransaction {
             val simulated = dao.getAll().map { item ->
                 AvailabilitySimulator.simulate(item.station, item.chargers, now, random)
             }
             dao.updateStations(simulated.map { it.first })
-            dao.updateChargers(simulated.flatMap { it.second })
+            dao.updateChargers(simulated.flatMap { it.second }.map { charger ->
+                if (locked != null && charger.id == locked.first) {
+                    charger.copy(status = ChargerStatus.OCCUPIED, occupiedUntilMillis = locked.second)
+                } else {
+                    charger
+                }
+            })
         }
     }
 

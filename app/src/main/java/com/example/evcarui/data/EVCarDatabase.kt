@@ -16,19 +16,22 @@ import androidx.room.TypeConverters
  *
  * Version history:
  * 1. activity_logs
- * 2. + charging_stations, chargers (Phase 3)
+ * 2. + charging_stations, chargers (Phase 3a)
+ * 3. + charging_sessions (Phase 3b)
  */
 @Database(
     entities = [
         ActivityLogEntity::class,
         ChargingStationEntity::class,
-        ChargerEntity::class
+        ChargerEntity::class,
+        ChargingSessionEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
     autoMigrations = [
         // Only new tables were added, so Room can generate this migration itself
-        AutoMigration(from = 1, to = 2)
+        AutoMigration(from = 1, to = 2),
+        AutoMigration(from = 2, to = 3)
     ]
 )
 @TypeConverters(Converters::class)
@@ -37,6 +40,8 @@ abstract class EVCarDatabase : RoomDatabase() {
     abstract fun activityLogDao(): ActivityLogDao
 
     abstract fun chargingStationDao(): ChargingStationDao
+
+    abstract fun chargingSessionDao(): ChargingSessionDao
 
     companion object {
         const val DATABASE_NAME = "ev_car.db"
