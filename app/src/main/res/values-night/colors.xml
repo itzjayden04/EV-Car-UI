@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- EV Car UI palette (dark theme). Names match values/colors.xml. -->
+    <color name="ev_purple">#8B83F0</color>             <!-- Lighter purple stays readable on dark surfaces -->
+    <color name="ev_on_purple">#14121F</color>
+    <color name="ev_purple_track">#2E2A4F</color>
+    <color name="ev_icon_background">#2A2550</color>
+    <color name="ev_background">#121218</color>
+    <color name="ev_surface">#1E1E26</color>
+    <color name="ev_text_primary">#EDEDF2</color>
+    <color name="ev_text_secondary">#A0A0AB</color>
+    <color name="ev_divider">#33333D</color>
+</resources>

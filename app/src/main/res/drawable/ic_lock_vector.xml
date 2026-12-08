@@ -8,7 +8,7 @@
     <!-- Lock shackle -->
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#3026B9"
+        android:strokeColor="@color/ev_purple"
         android:strokeWidth="3"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
@@ -17,7 +17,7 @@
     <!-- Lock body -->
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#3026B9"
+        android:strokeColor="@color/ev_purple"
         android:strokeWidth="3"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
@@ -25,7 +25,7 @@
 
     <!-- Keyhole -->
     <path
-        android:fillColor="#3026B9"
+        android:fillColor="@color/ev_purple"
         android:pathData="M21,29 A3,3 0 1,1 27,29 A3,3 0 1,1 21,29 M22.5,31 L25.5,31 L25.5,36 L22.5,36 Z" />
 
 </vector>

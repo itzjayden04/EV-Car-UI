@@ -1,7 +1,12 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.EVCarUI" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+    <!--
+        Dark theme. Inherits every colour attribute from the light Base theme
+        (they resolve to values-night/colors.xml); only the bar icons need flipping.
+    -->
+    <style name="Base.Theme.EVCarUI.Night" parent="Base.Theme.EVCarUI">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
     </style>
+
+    <style name="Theme.EVCarUI" parent="Base.Theme.EVCarUI.Night" />
 </resources>

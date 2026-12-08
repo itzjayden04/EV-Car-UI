@@ -1,0 +1,34 @@
+package com.example.evcarui.settings
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class UnitFormatterTest {
+
+    @Test
+    fun distance_inKilometres_isUnchanged() {
+        assertEquals("320 km", UnitFormatter.formatDistance(320.0, DistanceUnit.KM))
+    }
+
+    @Test
+    fun distance_inMiles_isConverted() {
+        // 320 / 1.609344 = 198.84 -> 199
+        assertEquals("199 mi", UnitFormatter.formatDistance(320.0, DistanceUnit.MILES))
+        assertEquals(1.0, UnitFormatter.convertDistance(1.609344, DistanceUnit.MILES), 1e-12)
+    }
+
+    @Test
+    fun temperature_inCelsius_isUnchanged() {
+        assertEquals("28°C", UnitFormatter.formatTemperature(28.0, TemperatureUnit.CELSIUS))
+    }
+
+    @Test
+    fun temperature_inFahrenheit_isConverted() {
+        // 28 * 9/5 + 32 = 82.4 -> 82
+        assertEquals("82°F", UnitFormatter.formatTemperature(28.0, TemperatureUnit.FAHRENHEIT))
+        // Reference points
+        assertEquals(32.0, UnitFormatter.convertTemperature(0.0, TemperatureUnit.FAHRENHEIT), 1e-9)
+        assertEquals(212.0, UnitFormatter.convertTemperature(100.0, TemperatureUnit.FAHRENHEIT), 1e-9)
+        assertEquals(-40.0, UnitFormatter.convertTemperature(-40.0, TemperatureUnit.FAHRENHEIT), 1e-9)
+    }
+}
