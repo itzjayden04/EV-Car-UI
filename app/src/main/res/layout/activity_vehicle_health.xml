@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- Vehicle health: overall status and scan, battery, tyres, and each system's status -->
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/healthMain"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ev_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="24dp">
+
+        <TextView
+            android:id="@+id/btnBack"
+            style="@style/EVCarUI.BackButton" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/health_title"
+            android:textColor="@color/ev_text_primary"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvHealthSubtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/ev_text_secondary"
+            android:textSize="14sp"
+            tools:text="Battery, tyres and fault codes for your Tesla Model 3" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_demo_badge"
+            android:lineSpacingExtra="2dp"
+            android:padding="12dp"
+            android:text="@string/health_demo_note"
+            android:textColor="@color/ev_purple"
+            android:textSize="12sp" />
+
+        <!-- Overall status and scan -->
+        <androidx.cardview.widget.CardView
+            style="@style/EVCarUI.Card"
+            android:layout_marginTop="16dp"
+            app:cardBackgroundColor="@color/ev_purple"
+            app:cardCornerRadius="20dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:id="@+id/viewOverallDot"
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:background="@drawable/bg_status_dot" />
+
+                    <TextView
+                        android:id="@+id/tvOverall"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:textColor="@color/ev_on_purple"
+                        android:textSize="20sp"
+                        android:textStyle="bold"
+                        tools:text="Needs attention · 2 issues" />
+
+                    <TextView
+                        android:id="@+id/btnViewCodes"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center"
+                        android:paddingHorizontal="8dp"
+                        android:text="@string/health_view_codes"
+                        android:textColor="@color/ev_on_purple"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvLastScan"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:alpha="0.8"
+                    android:textColor="@color/ev_on_purple"
+                    android:textSize="13sp"
+                    tools:text="Last scan 2 days ago" />
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/progressScan"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:max="100"
+                    android:visibility="gone"
+                    app:indicatorColor="@color/ev_on_purple"
+                    app:trackColor="@color/ev_purple_track"
+                    app:trackCornerRadius="4dp"
+                    tools:progress="40"
+                    tools:visibility="visible" />
+
+                <TextView
+                    android:id="@+id/tvScanStep"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/ev_on_purple"
+                    android:textSize="13sp"
+                    android:visibility="gone"
+                    tools:text="Checking tyre pressure sensors…"
+                    tools:visibility="visible" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnRunScan"
+                    style="@style/EVCarUI.PrimaryButton"
+                    android:layout_marginTop="16dp"
+                    android:backgroundTint="@color/ev_surface"
+                    android:text="@string/health_run_scan"
+                    android:textColor="@color/ev_purple" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- Battery -->
+        <TextView
+            style="@style/EVCarUI.SectionHeading"
+            android:text="@string/health_section_battery" />
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/cardBatteryHealth"
+            style="@style/EVCarUI.Card"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="bottom"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvSoh"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/ev_text_primary"
+                            android:textSize="30sp"
+                            android:textStyle="bold"
+                            tools:text="93.4%" />
+
+                        <TextView
+                            android:id="@+id/tvGrade"
+                            style="@style/EVCarUI.DemoBadge"
+                            android:layout_marginStart="10dp"
+                            android:layout_marginBottom="6dp"
+                            tools:text="Good" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/health_soh_label"
+                        android:textColor="@color/ev_text_secondary"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/tvBatterySummary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textColor="@color/ev_text_primary"
+                        android:textSize="14sp"
+                        tools:text="53.2 kWh usable · 457 km full range" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="›"
+                    android:textColor="@color/ev_purple"
+                    android:textSize="28sp" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- Tyres -->
+        <TextView
+            style="@style/EVCarUI.SectionHeading"
+            android:text="@string/health_section_tyres" />
+
+        <androidx.cardview.widget.CardView style="@style/EVCarUI.Card">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <com.example.evcarui.health.TyreDiagramView
+                    android:id="@+id/tyreDiagram"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:id="@+id/tvTyreStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:textColor="@color/ev_text_primary"
+                    android:textSize="14sp"
+                    tools:text="Rear left: 2.6 bar (recommended 2.9 bar)" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnInflate"
+                    style="@style/EVCarUI.SecondaryButton"
+                    android:layout_marginTop="12dp"
+                    android:visibility="gone"
+                    tools:text="Inflate tyres to 2.9 bar"
+                    tools:visibility="visible" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- Systems -->
+        <TextView
+            style="@style/EVCarUI.SectionHeading"
+            android:text="@string/health_section_systems" />
+
+        <androidx.cardview.widget.CardView style="@style/EVCarUI.Card">
+
+            <LinearLayout
+                android:id="@+id/containerSystems"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </androidx.cardview.widget.CardView>
+    </LinearLayout>
+</ScrollView>

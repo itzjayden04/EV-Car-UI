@@ -49,4 +49,20 @@ object UnitFormatter {
     /** e.g. "28°C" or "82°F" */
     fun formatTemperature(celsius: Double, unit: TemperatureUnit): String =
         "${convertTemperature(celsius, unit).roundToInt()}${temperatureSymbol(unit)}"
+
+    /** 1 bar = 100 kPa = 14.5038 psi. */
+    const val PSI_PER_BAR = 14.5037738
+
+    fun convertPressure(bar: Double, unit: PressureUnit): Double = when (unit) {
+        PressureUnit.BAR -> bar
+        PressureUnit.PSI -> bar * PSI_PER_BAR
+        PressureUnit.KPA -> bar * 100.0
+    }
+
+    /** e.g. "2.9 bar", "42 psi" or "290 kPa" */
+    fun formatPressure(bar: Double, unit: PressureUnit): String = when (unit) {
+        PressureUnit.BAR -> String.format(java.util.Locale.US, "%.1f bar", bar)
+        PressureUnit.PSI -> "${convertPressure(bar, unit).roundToInt()} psi"
+        PressureUnit.KPA -> "${convertPressure(bar, unit).roundToInt()} kPa"
+    }
 }

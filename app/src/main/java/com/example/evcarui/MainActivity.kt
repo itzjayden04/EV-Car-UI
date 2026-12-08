@@ -20,6 +20,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.evcarui.charging.ChargingFormat
+import com.example.evcarui.health.FaultCatalog
+import com.example.evcarui.health.FaultSeverity
+import com.example.evcarui.health.HealthRules
+import com.example.evcarui.health.OverallHealth
+import com.example.evcarui.health.VehicleHealthActivity
+import com.example.evcarui.health.VehicleHealthRepository
 import com.example.evcarui.charging.ChargingHistoryActivity
 import com.example.evcarui.charging.ChargingSessionActivity
 import com.example.evcarui.charging.ChargingSessionRepository
@@ -80,7 +86,13 @@ class MainActivity : AppCompatActivity() {
             open(RoutePlannerActivity::class.java)
         }
 
+        // Shortcut card: Vehicle Health
+        findViewById<View>(R.id.cardVehicleHealth).setOnClickListener {
+            open(VehicleHealthActivity::class.java)
+        }
+
         observeChargingSession()
+        observeVehicleHealth()
     } // End of onCreate()
 
     override fun onResume() {
@@ -108,6 +120,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.nav_charging_history -> open(ChargingHistoryActivity::class.java)
                 R.id.nav_route_planner -> open(RoutePlannerActivity::class.java)
                 R.id.nav_saved_routes -> open(SavedRoutesActivity::class.java)
+                R.id.nav_vehicle_health -> open(VehicleHealthActivity::class.java)
                 R.id.nav_activity -> open(ActivityLogsActivity::class.java)
                 R.id.nav_settings -> open(SettingsActivity::class.java)
                 R.id.nav_about -> open(AboutActivity::class.java)
@@ -128,6 +141,25 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         })
+    }
+
+    /** Vehicle Health card subtitle: the worst active fault, or "All systems normal". */
+    private fun observeVehicleHealth() {
+        val status = findViewById<TextView>(R.id.tvDashboardHealth)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                VehicleHealthRepository.ensureSeeded(this@MainActivity)
+                VehicleHealthRepository.observeActive(this@MainActivity).collect { faults ->
+                    val severities = faults.mapNotNull { FaultCatalog.get(it.code)?.severity }
+                    val issues = severities.count { it != FaultSeverity.INFO }
+                    status.text = when (HealthRules.overall(severities)) {
+                        OverallHealth.GOOD -> getString(R.string.health_overall_good)
+                        OverallHealth.ATTENTION -> resources.getQuantityString(R.plurals.health_overall_attention, issues, issues)
+                        OverallHealth.SERVICE -> resources.getQuantityString(R.plurals.health_overall_service, issues, issues)
+                    }
+                }
+            }
+        }
     }
 
     private fun open(screen: Class<*>) {

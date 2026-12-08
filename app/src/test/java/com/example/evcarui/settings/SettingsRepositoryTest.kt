@@ -21,6 +21,7 @@ class SettingsRepositoryTest {
         assertFalse(settings.darkModeEnabled)
         assertEquals(DistanceUnit.KM, settings.distanceUnit)
         assertEquals(TemperatureUnit.CELSIUS, settings.temperatureUnit)
+        assertEquals(PressureUnit.BAR, settings.pressureUnit)
         assertTrue(settings.notificationsEnabled)
         assertEquals(ChargingConnector.CCS, settings.preferredConnector)
         assertNull(settings.selectedVehicleId)
@@ -33,6 +34,7 @@ class SettingsRepositoryTest {
             darkModeEnabled = true
             distanceUnit = DistanceUnit.MILES
             temperatureUnit = TemperatureUnit.FAHRENHEIT
+            pressureUnit = PressureUnit.PSI
             notificationsEnabled = false
             preferredConnector = ChargingConnector.CHADEMO
             selectedVehicleId = 7L
@@ -44,6 +46,7 @@ class SettingsRepositoryTest {
         assertTrue(reloaded.darkModeEnabled)
         assertEquals(DistanceUnit.MILES, reloaded.distanceUnit)
         assertEquals(TemperatureUnit.FAHRENHEIT, reloaded.temperatureUnit)
+        assertEquals(PressureUnit.PSI, reloaded.pressureUnit)
         assertFalse(reloaded.notificationsEnabled)
         assertEquals(ChargingConnector.CHADEMO, reloaded.preferredConnector)
         assertEquals(7L, reloaded.selectedVehicleId)

@@ -119,6 +119,17 @@ class ChargingSessionRepositoryTest {
     }
 
     @Test
+    fun chargingTo100_recordsAFullCharge_forVehicleHealth() = runBlocking {
+        com.example.evcarui.health.VehicleHealthRepository.ensureSeeded(context, now)
+        val id = id(repo.startCharging(context, dcCharger.id, targetPercent = 100, now = now))
+        val end = ChargingSessionRepository.expectedEnd(session(id))
+        repo.sync(context, now = end + 60_000)
+        assertEquals(end, com.example.evcarui.health.VehicleHealthState(context).lastFullChargeAt)
+        val active = EVCarDatabase.getInstance(context).vehicleDiagnosticDao().getActive().map { it.code }
+        assertTrue(com.example.evcarui.health.FaultCatalog.LFP_CALIBRATION !in active)
+    }
+
+    @Test
     fun stoppingAfterTheTarget_billsOnlyUpToTheTarget() = runBlocking {
         val id = id(repo.startCharging(context, dcCharger.id, targetPercent = 50, now = now))
         repo.stopCharging(context, id, now = now + 24 * 3_600_000L)

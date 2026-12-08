@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- Battery health: state of health, degradation chart, warranty projection, BMS readings, tips -->
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/batteryHealthMain"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ev_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="24dp">
+
+        <TextView
+            android:id="@+id/btnBack"
+            style="@style/EVCarUI.BackButton" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/battery_health_title"
+                android:textColor="@color/ev_text_primary"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+
+            <TextView
+                style="@style/EVCarUI.DemoBadge"
+                android:text="@string/charging_demo_badge" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvBatterySubtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/ev_text_secondary"
+            android:textSize="14sp"
+            tools:text="Tesla Model 3 · LFP, 57.5 kWh" />
+
+        <!-- Headline -->
+        <androidx.cardview.widget.CardView
+            style="@style/EVCarUI.Card"
+            android:layout_marginTop="16dp"
+            app:cardBackgroundColor="@color/ev_purple"
+            app:cardCornerRadius="20dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="bottom"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvBatterySoh"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/ev_on_purple"
+                        android:textSize="40sp"
+                        android:textStyle="bold"
+                        tools:text="93.4%" />
+
+                    <TextView
+                        android:id="@+id/tvBatteryGrade"
+                        style="@style/EVCarUI.DemoBadge"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginBottom="10dp"
+                        tools:text="Good" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/health_soh_label"
+                    android:textColor="@color/ev_on_purple"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvBatteryAge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:alpha="0.8"
+                    android:textColor="@color/ev_on_purple"
+                    android:textSize="13sp"
+                    tools:text="2.0 years · 38,400 km" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- Stats -->
+        <androidx.cardview.widget.CardView
+            style="@style/EVCarUI.Card"
+            android:layout_marginTop="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="6dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <LinearLayout style="@style/EVCarUI.StatColumn">
+
+                        <TextView
+                            android:id="@+id/tvStatCapacity"
+                            style="@style/EVCarUI.StatValue"
+                            tools:text="53.7 kWh" />
+
+                        <TextView
+                            style="@style/EVCarUI.StatLabel"
+                            android:text="@string/battery_capacity" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/EVCarUI.StatColumn">
+
+                        <TextView
+                            android:id="@+id/tvStatRange"
+                            style="@style/EVCarUI.StatValue"
+                            tools:text="457 km" />
+
+                        <TextView
+                            style="@style/EVCarUI.StatLabel"
+                            android:text="@string/battery_full_range" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <LinearLayout style="@style/EVCarUI.StatColumn">
+
+                        <TextView
+                            android:id="@+id/tvStatCycles"
+                            style="@style/EVCarUI.StatValue"
+                            tools:text="98" />
+
+                        <TextView
+                            style="@style/EVCarUI.StatLabel"
+                            android:text="@string/battery_cycles" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/EVCarUI.StatColumn">
+
+                        <TextView
+                            android:id="@+id/tvStatFastShare"
+                            style="@style/EVCarUI.StatValue"
+                            tools:text="30%" />
+
+                        <TextView
+                            style="@style/EVCarUI.StatLabel"
+                            android:text="@string/battery_fast_share" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- Degradation -->
+        <TextView
+            style="@style/EVCarUI.SectionHeading"
+            android:text="@string/battery_section_degradation" />
+
+        <androidx.cardview.widget.CardView style="@style/EVCarUI.Card">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <com.example.evcarui.health.DegradationChartView
+                    android:id="@+id/chartDegradation"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/battery_legend"
+                    android:textColor="@color/ev_text_secondary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvLossPerYear"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:lineSpacingExtra="2dp"
+                    android:textColor="@color/ev_text_primary"
+                    android:textSize="14sp"
+                    tools:text="Loss so far: about 3.3 % per year…" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- Warranty -->
+        <TextView
+            style="@style/EVCarUI.SectionHeading"
+            android:text="@string/battery_section_warranty" />
+
+        <androidx.cardview.widget.CardView style="@style/EVCarUI.Card">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/battery_warranty_terms"
+                    android:textColor="@color/ev_text_secondary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/tvWarrantyProjection"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingExtra="2dp"
+                    android:textColor="@color/ev_text_primary"
+                    android:textSize="14sp"
+                    tools:text="At the current rate…" />
+
+                <TextView
+                    android:id="@+id/tvWarrantyVerdict"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    tools:text="Expected to stay well above the 70 % limit." />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- Battery management system readings -->
+        <TextView
+            style="@style/EVCarUI.SectionHeading"
+            android:text="@string/battery_section_diagnostics" />
+
+        <androidx.cardview.widget.CardView style="@style/EVCarUI.Card">
+
+            <LinearLayout
+                android:id="@+id/containerReadings"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingVertical="6dp" />
+        </androidx.cardview.widget.CardView>
+
+        <!-- Tips -->
+        <TextView
+            style="@style/EVCarUI.SectionHeading"
+            android:text="@string/battery_section_tips" />
+
+        <androidx.cardview.widget.CardView style="@style/EVCarUI.Card">
+
+            <TextView
+                style="@style/EVCarUI.AboutBody"
+                android:text="@string/battery_tips" />
+        </androidx.cardview.widget.CardView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBatteryCheck"
+            style="@style/EVCarUI.PrimaryButton"
+            android:layout_marginTop="20dp"
+            android:text="@string/battery_run_check" />
+    </LinearLayout>
+</ScrollView>

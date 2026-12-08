@@ -40,4 +40,13 @@ class UnitFormatterTest {
         // 10 km = 6.21 mi
         assertEquals("6.2 mi", UnitFormatter.formatShortDistance(10.0, DistanceUnit.MILES))
     }
+
+    @Test
+    fun pressure_inBarPsiAndKpa() {
+        assertEquals("2.9 bar", UnitFormatter.formatPressure(2.9, PressureUnit.BAR))
+        // 2.9 × 14.5038 = 42.06 -> 42 psi, the figure on a Model 3 door placard
+        assertEquals("42 psi", UnitFormatter.formatPressure(2.9, PressureUnit.PSI))
+        assertEquals("290 kPa", UnitFormatter.formatPressure(2.9, PressureUnit.KPA))
+        assertEquals(14.5037738, UnitFormatter.convertPressure(1.0, PressureUnit.PSI), 1e-9)
+    }
 }
