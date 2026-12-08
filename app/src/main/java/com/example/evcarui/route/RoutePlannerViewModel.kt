@@ -18,10 +18,13 @@ data class RouteForm(
     val vehicleId: String,
     val batteryPercent: Int,
     val reservePercent: Int,
-    val pitStops: Set<PitStopType>
+    val pitStops: Set<PitStopType>,
+    val optimiseFor: OptimiseFor = OptimiseFor.FASTEST,
+    /** Null means "leave now". */
+    val departureMillis: Long? = null
 ) {
     fun toRequest(): RouteRequest? = to?.let {
-        RouteRequest(from, it, vehicleId, batteryPercent, reservePercent, pitStops)
+        RouteRequest(from, it, vehicleId, batteryPercent, reservePercent, pitStops, optimiseFor, departureMillis)
     }
 }
 
@@ -46,9 +49,11 @@ class RoutePlannerViewModel(application: Application) : AndroidViewModel(applica
             vehicleId = preferences.vehicleId,
             batteryPercent = preferences.batteryFor(preferences.vehicleId),
             reservePercent = preferences.reservePercent,
-            pitStops = preferences.pitStops
+            pitStops = preferences.pitStops,
+            optimiseFor = preferences.optimiseFor
         )
     )
+    private var prefilled = false
     val form: StateFlow<RouteForm> = _form.asStateFlow()
 
     private val _search = MutableStateFlow(PlaceSearchState(PopularPlaces.all, showingPopular = true))
@@ -84,6 +89,30 @@ class RoutePlannerViewModel(application: Application) : AndroidViewModel(applica
     fun setPitStop(type: PitStopType, wanted: Boolean) {
         _form.update { it.copy(pitStops = if (wanted) it.pitStops + type else it.pitStops - type) }
         preferences.pitStops = _form.value.pitStops
+    }
+
+    fun setOptimiseFor(mode: OptimiseFor) {
+        preferences.optimiseFor = mode
+        _form.update { it.copy(optimiseFor = mode) }
+    }
+
+    /** Null for "now". Not remembered: a planned departure is for one trip only. */
+    fun setDeparture(millis: Long?) = _form.update { it.copy(departureMillis = millis) }
+
+    /** Fills the form from a saved route ("Edit in planner"), once per screen. */
+    fun prefill(request: RouteRequest) {
+        if (prefilled) return
+        prefilled = true
+        _form.value = RouteForm(
+            from = request.from,
+            to = request.to,
+            vehicleId = request.vehicleId,
+            batteryPercent = request.batteryPercent,
+            reservePercent = request.reservePercent,
+            pitStops = request.pitStops,
+            optimiseFor = request.optimiseFor,
+            departureMillis = null
+        )
     }
 
     /** Filters the built-in places while typing (no network). */

@@ -24,6 +24,10 @@ import com.example.evcarui.settings.DistanceUnit
 import com.example.evcarui.settings.SettingsRepository
 import com.example.evcarui.settings.UnitFormatter
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import kotlinx.coroutines.launch
 import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
@@ -32,8 +36,12 @@ import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline as MapPolyline
 import java.util.Locale
 import kotlin.math.floor
+import kotlin.math.roundToInt
 
-/** The planned trip: route on a map, summary, charging stops with pit stops, and navigation. */
+/**
+ * The planned trip: route on a map, summary, the conditions used for the estimate,
+ * charging stops with pit stops and other chargers, navigation, and saving the route.
+ */
 class RouteResultActivity : AppCompatActivity() {
 
     private val viewModel: RouteResultViewModel by viewModels()
@@ -63,7 +71,15 @@ class RouteResultActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.state.collect { render(it) }
+                launch { viewModel.state.collect { render(it) } }
+                launch { viewModel.savedRoute.collect { renderSaveButton() } }
+                launch {
+                    viewModel.saved.collect {
+                        Snackbar.make(findViewById(R.id.routeResultMain), R.string.route_saved_snackbar, Snackbar.LENGTH_LONG)
+                            .setAction(R.string.route_saved_view) { openSavedRoutes() }
+                            .show()
+                    }
+                }
             }
         }
     }
@@ -101,8 +117,139 @@ class RouteResultActivity : AppCompatActivity() {
         )
         if (state is RouteResultState.Ready) {
             renderSummary(state)
+            renderConditions(state)
             renderJourney(state)
             renderMap(state)
+            renderSaveButton()
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Saving
+    // ---------------------------------------------------------------------
+
+    /** "Save route", or once saved, the saved name and a way to the list. */
+    private fun renderSaveButton() {
+        val button = findViewById<MaterialButton>(R.id.btnSaveRoute)
+        val ready = viewModel.state.value as? RouteResultState.Ready
+        button.isEnabled = ready != null
+        val saved = viewModel.savedRoute.value
+        if (saved != null) {
+            button.text = getString(R.string.route_saved, saved.name)
+            button.setOnClickListener { openSavedRoutes() }
+        } else {
+            button.setText(R.string.route_save)
+            button.setOnClickListener { ready?.let { showSaveDialog(it) } }
+        }
+    }
+
+    private fun showSaveDialog(state: RouteResultState.Ready) {
+        val view = layoutInflater.inflate(R.layout.dialog_route_name, null)
+        val layout = view.findViewById<TextInputLayout>(R.id.tilRouteName)
+        val input = view.findViewById<TextInputEditText>(R.id.etRouteName)
+        input.setText(SavedRouteRepository.defaultName(state.start, state.request))
+        input.selectAll()
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.route_save_title)
+            .setView(view)
+            .setPositiveButton(R.string.route_save_confirm, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+        // Checked here rather than in the default listener, so an empty name keeps the dialog open
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+            val name = input.text?.toString().orEmpty().trim()
+            if (name.isEmpty()) {
+                layout.error = getString(R.string.route_name_required)
+            } else {
+                viewModel.save(name)
+                dialog.dismiss()
+            }
+        }
+    }
+
+    private fun openSavedRoutes() = startActivity(Intent(this, SavedRoutesActivity::class.java))
+
+    // ---------------------------------------------------------------------
+    // Conditions
+    // ---------------------------------------------------------------------
+
+    private fun renderConditions(state: RouteResultState.Ready) {
+        val container = findViewById<LinearLayout>(R.id.containerConditions)
+        container.removeAllViews()
+        val c = state.plan.conditions ?: return
+        fun add(icon: String, title: Int, detail: String) =
+            container.addView(point(icon, getString(title), detail, container))
+
+        add("🕒", R.string.route_cond_departure_title, RoutePlannerActivity.departureLabel(this, c.departureMillis))
+        add("🌦", R.string.route_cond_weather_title, weatherText(c))
+        add("⛰", R.string.route_cond_hills_title, hillsText(c))
+        add("🚦", R.string.route_cond_traffic_title, trafficText(c))
+        add(
+            "🔋", R.string.route_cond_energy_title,
+            getString(R.string.route_cond_energy, String.format(Locale.getDefault(), "%.1f", c.totalKwh), signedPercent(c.totalKwh - c.baseKwh, c.baseKwh))
+        )
+    }
+
+    private fun weatherText(c: ConditionsSummary): String {
+        if (!c.hasWeather) return getString(R.string.route_cond_weather_none)
+        val low = c.weather.minOf { it.temperatureC }.roundToInt()
+        val high = c.weather.maxOf { it.temperatureC }.roundToInt()
+        val parts = mutableListOf(
+            if (low == high) getString(R.string.route_cond_weather_single, low.toString())
+            else getString(R.string.route_cond_weather, low.toString(), high.toString())
+        )
+        c.weather.firstOrNull { it.isRaining }?.let {
+            val total = c.weather.maxOf { w -> w.alongKm }
+            parts.add(
+                when {
+                    it.alongKm < RAIN_NEAR_END_KM -> getString(R.string.route_cond_rain_start)
+                    it.alongKm > total - RAIN_NEAR_END_KM -> getString(R.string.route_cond_rain_destination)
+                    else -> getString(R.string.route_cond_rain, UnitFormatter.formatDistance(it.alongKm, unit))
+                }
+            )
+        }
+        val headwind = c.weather.maxOf { it.headwindKmh }
+        when {
+            headwind >= WIND_WORTH_MENTIONING_KMH ->
+                parts.add(getString(R.string.route_cond_headwind, headwind.roundToInt().toString()))
+            c.weather.minOf { it.headwindKmh } <= -WIND_WORTH_MENTIONING_KMH ->
+                parts.add(getString(R.string.route_cond_tailwind))
+        }
+        parts.add(getString(R.string.route_cond_effect, signedPercent(c.weatherKwh, c.baseKwh)))
+        return parts.joinToString(" · ")
+    }
+
+    private fun hillsText(c: ConditionsSummary): String {
+        if (!c.hasElevation) return getString(R.string.route_cond_hills_none)
+        return getString(
+            R.string.route_cond_hills,
+            height(c.climbMetres), height(c.descentMetres), height(c.highestMetres ?: 0.0),
+            UnitFormatter.formatDistance(c.highestAtKm ?: 0.0, unit)
+        ) + " · " + getString(R.string.route_cond_effect, signedPercent(c.elevationKwh, c.baseKwh))
+    }
+
+    private fun trafficText(c: ConditionsSummary): String {
+        val text = when {
+            c.trafficMinutes < 1.0 -> getString(R.string.route_cond_traffic_none)
+            c.busiestArea != null ->
+                getString(R.string.route_cond_traffic, ChargingFormat.duration(this, c.trafficMinutes), c.busiestArea)
+            else -> getString(R.string.route_cond_traffic_highway, ChargingFormat.duration(this, c.trafficMinutes))
+        }
+        return text + ". " + getString(R.string.route_cond_traffic_note)
+    }
+
+    /** Heights follow the distance unit: metres, or feet with miles. */
+    private fun height(metres: Double): String =
+        if (unit == DistanceUnit.MILES) getString(R.string.route_feet, (metres * 3.28084).roundToInt())
+        else getString(R.string.route_metres, metres.roundToInt())
+
+    /** "+4%", "−2%" or "±0%" of [base]. */
+    private fun signedPercent(change: Double, base: Double): String {
+        val percent = if (base > 0) (change / base * 100).roundToInt() else 0
+        return when {
+            percent > 0 -> "+$percent%"
+            percent < 0 -> "−${-percent}%"
+            else -> "±0%"
         }
     }
 
@@ -116,6 +263,16 @@ class RouteResultActivity : AppCompatActivity() {
         )
         findViewById<TextView>(R.id.tvRouteSource).setText(
             if (plan.geometry.source == RouteSource.ONLINE) R.string.route_source_online else R.string.route_source_offline
+        )
+        findViewById<TextView>(R.id.tvRouteMode).text = getString(
+            R.string.route_optimised_for,
+            getString(
+                when (plan.optimisedFor) {
+                    OptimiseFor.FASTEST -> R.string.route_optimise_fastest
+                    OptimiseFor.FEWEST_STOPS -> R.string.route_optimise_fewest
+                    OptimiseFor.CHEAPEST -> R.string.route_optimise_cheapest
+                }
+            )
         )
         findViewById<View>(R.id.tvRouteLocationNote).visibility = if (state.usedFallbackLocation) View.VISIBLE else View.GONE
 
@@ -172,8 +329,13 @@ class RouteResultActivity : AppCompatActivity() {
         }
     }
 
-    private fun point(icon: String, title: String, detail: String): View {
-        val view = layoutInflater.inflate(R.layout.item_route_point, findViewById(R.id.containerJourney), false)
+    private fun point(
+        icon: String,
+        title: String,
+        detail: String,
+        parent: LinearLayout = findViewById(R.id.containerJourney)
+    ): View {
+        val view = layoutInflater.inflate(R.layout.item_route_point, parent, false)
         view.findViewById<TextView>(R.id.tvPointIcon).text = icon
         view.findViewById<TextView>(R.id.tvPointTitle).text = title
         view.findViewById<TextView>(R.id.tvPointDetail).text = detail
@@ -182,7 +344,7 @@ class RouteResultActivity : AppCompatActivity() {
 
     private fun stopView(state: RouteResultState.Ready, index: Int, stop: RouteStop): View {
         val view = layoutInflater.inflate(R.layout.item_route_stop, findViewById(R.id.containerJourney), false)
-        view.findViewById<TextView>(R.id.tvStopNumber).text = (index + 1).toString()
+        view.findViewById<TextView>(R.id.tvStopNumber).text = String.format(Locale.getDefault(), "%d", index + 1)
         view.findViewById<TextView>(R.id.tvStopName).text = stop.stationName
 
         var position = getString(
@@ -203,6 +365,23 @@ class RouteResultActivity : AppCompatActivity() {
             stop.connector.displayName, ChargingFormat.power(stop.chargerKw), stop.chargerLabel,
             ChargingFormat.power(stop.effectiveKw)
         )
+        // One line per charger, under a heading
+        val alternatives = buildString {
+            append(getString(R.string.route_stop_alternatives))
+            stop.alternatives.forEach {
+                append('\n')
+                append(
+                    getString(
+                        R.string.route_stop_alternative, it.connector.displayName, ChargingFormat.power(it.chargerKw),
+                        ChargingFormat.duration(this@RouteResultActivity, it.minutes), ChargingFormat.price(it.costRm)
+                    )
+                )
+            }
+        }
+        view.findViewById<TextView>(R.id.tvStopAlternatives).apply {
+            visibility = if (stop.alternatives.isEmpty()) View.GONE else View.VISIBLE
+            text = alternatives
+        }
         view.findViewById<TextView>(R.id.tvStopPitStops).text = pitStopText(stop)
         view.setOnClickListener {
             startActivity(StationDetailsActivity.intent(this, stop.stationId, state.start.position))
@@ -304,4 +483,12 @@ class RouteResultActivity : AppCompatActivity() {
 
     /** Battery shown rounded down, so the display never promises more than planned. */
     private fun percent(value: Double): Int = floor(value + 1e-6).toInt().coerceIn(0, 100)
+
+    private companion object {
+        /** Lighter winds barely change consumption, so they are not mentioned. */
+        const val WIND_WORTH_MENTIONING_KMH = 8.0
+
+        /** Rain within this distance of either end is described as "at the start" / "near the destination". */
+        const val RAIN_NEAR_END_KM = 15.0
+    }
 }

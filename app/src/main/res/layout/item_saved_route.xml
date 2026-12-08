@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- One saved route: name, places, car and the last plan's numbers -->
+<androidx.cardview.widget.CardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/EVCarUI.Card"
+    android:layout_marginTop="8dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:paddingVertical="16dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="4dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvSavedName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/ev_text_primary"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                tools:text="Balik kampung" />
+
+            <TextView
+                android:id="@+id/tvSavedPlaces"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/ev_text_primary"
+                android:textSize="13sp"
+                tools:text="KL Sentral → George Town" />
+
+            <TextView
+                android:id="@+id/tvSavedVehicle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/ev_text_secondary"
+                android:textSize="12sp"
+                tools:text="Tesla Model 3 RWD · leaving with 85% · ⏱ Fastest" />
+
+            <TextView
+                android:id="@+id/tvSavedSummary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="@color/ev_purple"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                tools:text="353 km · 4 h 27 min · 1 stop · RM 22.39" />
+
+            <TextView
+                android:id="@+id/tvSavedWhen"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/ev_text_secondary"
+                android:textSize="11sp"
+                tools:text="Last planned 8 Dec 2026, 9:34 PM" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/btnSavedMore"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:gravity="center"
+            android:text="⋮"
+            android:textColor="@color/ev_text_secondary"
+            android:textSize="22sp"
+            tools:ignore="HardcodedText" />
+    </LinearLayout>
+</androidx.cardview.widget.CardView>

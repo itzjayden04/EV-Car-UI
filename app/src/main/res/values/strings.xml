@@ -92,7 +92,7 @@
     <string name="about_section_description">About the app</string>
     <string name="about_description">EV Car UI is a smart electric-vehicle companion app. It lets you control your vehicle, review its activity history and personalise how information is displayed. New modules for charging, route planning, vehicle health, community reports and an AI assistant are being added.</string>
     <string name="about_section_features">Main features</string>
-    <string name="about_features">• Vehicle dashboard with battery level and driving range\n• Remote controls: engine, trunk, alarm and lock\n• Activity Logs with timestamps, stored in a local database\n• Dark Mode, distance and temperature units\n• Charging station map and list with filters, availability and queue estimates\n• Charger reservations, simulated charging sessions, payments and charging history\n• Battery-aware route planner with charging stops, charging times and pit stops\n• Notification and charging-connector preferences</string>
+    <string name="about_features">• Vehicle dashboard with battery level and driving range\n• Remote controls: engine, trunk, alarm and lock\n• Activity Logs with timestamps, stored in a local database\n• Dark Mode, distance and temperature units\n• Charging station map and list with filters, availability and queue estimates\n• Charger reservations, simulated charging sessions, payments and charging history\n• Battery-aware route planner with charging stops, charging times and pit stops\n• Trip estimates with weather, elevation and typical traffic; fastest, fewest-stop or cheapest plans; saved routes\n• Notification and charging-connector preferences</string>
     <string name="about_section_developer">Developer</string>
     <string name="about_developer">Kow Yong Chen\nUniversity project — not for commercial use</string>
     <string name="about_section_technologies">Technologies used</string>
@@ -104,6 +104,7 @@
     <string name="nav_charging_stations">Charging Stations</string>
     <string name="nav_charging_history">Charging History</string>
     <string name="nav_route_planner">Route Planner</string>
+    <string name="nav_saved_routes">Saved Routes</string>
     <string name="charging_title">Charging Stations</string>
     <string name="charging_demo_badge">Demo data</string>
     <string name="charging_refresh">Refresh availability</string>
@@ -341,12 +342,91 @@ Try removing a filter.</string>
     <string name="route_problem_unreachable">No compatible charger can be reached after about %1$s, so the plan stops there. The demo stations may not cover this road; try a higher starting battery, a lower reserve or another destination.</string>
     <string name="route_open_maps">Open in Google Maps</string>
     <string name="route_no_maps_app">No maps app or browser is available.</string>
-    <string name="route_note">Estimates use typical consumption for your car and the demo charging stations. Real range depends on speed, weather, load and elevation.</string>
+    <string name="route_note">Estimates use typical consumption for your car, the forecast weather, elevation and typical traffic, with the demo charging stations. Real range also depends on speed and load.</string>
     <string name="route_stop_count">%1$d (%2$s)</string>
     <string name="route_not_available">—</string>
     <string name="route_pit_stop">%1$s %2$s · %3$s</string>
     <string name="route_metres">%1$d m</string>
     <string name="route_feet">%1$d ft</string>
+
+    <!-- Route Planner: departure time and optimisation (Phase 4b) -->
+    <string name="route_departure">Departure</string>
+    <string name="route_departure_now">Now</string>
+    <string name="route_departure_today">Today, %1$s</string>
+    <string name="route_departure_tomorrow">Tomorrow, %1$s</string>
+    <string name="route_departure_day">%1$s, %2$s</string>
+    <string name="route_day_today">Today…</string>
+    <string name="route_day_tomorrow">Tomorrow…</string>
+    <string name="route_departure_title">When are you leaving?</string>
+    <string name="route_departure_pick_time">Departure time</string>
+    <string name="route_departure_passed">That time has passed today, so the trip is planned for tomorrow at %1$s.</string>
+    <string name="route_section_optimise">Optimise stops for</string>
+    <string name="route_optimise_fastest">⏱ Fastest</string>
+    <string name="route_optimise_fewest">🅿 Fewest stops</string>
+    <string name="route_optimise_cheapest">💰 Cheapest</string>
+    <string name="route_optimise_fastest_hint">Shortest total time: driving plus charging.</string>
+    <string name="route_optimise_fewest_hint">As few stops as possible, then the shortest time. Each stop may charge for longer.</string>
+    <string name="route_optimise_cheapest_hint">Lowest charging cost. May choose cheaper, slower chargers, so the trip can take longer.</string>
+
+    <!-- Route result: conditions, alternatives, saving (Phase 4b) -->
+    <string name="route_section_conditions">Conditions used for this estimate</string>
+    <string name="route_cond_departure_title">Departure</string>
+    <string name="route_cond_weather_title">Weather</string>
+    <string name="route_cond_hills_title">Hills</string>
+    <string name="route_cond_traffic_title">Traffic</string>
+    <string name="route_cond_energy_title">Energy</string>
+    <string name="route_cond_weather">%1$s–%2$s °C along the way</string>
+    <string name="route_cond_weather_single">About %1$s °C along the way</string>
+    <string name="route_cond_rain">rain likely about %1$s into the trip</string>
+    <string name="route_cond_rain_destination">rain likely near the destination</string>
+    <string name="route_cond_rain_start">rain likely at the start</string>
+    <string name="route_cond_headwind">headwind up to %1$s km/h</string>
+    <string name="route_cond_tailwind">tailwind helps</string>
+    <string name="route_cond_weather_none">No forecast for this time (offline or too far ahead), so mild weather is assumed</string>
+    <string name="route_cond_hills">Climb %1$s, descend %2$s; highest point %3$s, %4$s into the trip</string>
+    <string name="route_cond_hills_none">Elevation unavailable (offline), so a flat road is assumed</string>
+    <string name="route_cond_traffic">Typical traffic adds about %1$s, mostly around %2$s</string>
+    <string name="route_cond_traffic_highway">Typical traffic adds about %1$s</string>
+    <string name="route_cond_traffic_none">Traffic is usually light at this time</string>
+    <string name="route_cond_traffic_note">Traffic is estimated from the day and time, not live.</string>
+    <string name="route_cond_energy">About %1$s kWh for the trip (%2$s compared with a flat road in mild weather)</string>
+    <string name="route_cond_effect">%1$s energy</string>
+    <string name="route_optimised_for">Optimised: %1$s</string>
+    <string name="route_stop_alternatives">Same charge on other chargers here:</string>
+    <string name="route_stop_alternative">%1$s %2$s kW → %3$s · RM %4$s</string>
+    <string name="route_save">Save route</string>
+    <string name="route_save_title">Save this route</string>
+    <string name="route_save_name">Name</string>
+    <string name="route_save_confirm">Save</string>
+    <string name="route_saved">Saved as “%1$s” ›</string>
+    <string name="route_saved_snackbar">Route saved</string>
+    <string name="route_saved_view">View</string>
+    <string name="route_name_required">Enter a name for the route.</string>
+
+    <!-- Saved Routes screen (Phase 4b) -->
+    <string name="saved_routes_button">Saved</string>
+    <string name="saved_routes_button_count">Saved (%1$d)</string>
+    <string name="saved_routes_title">Saved Routes</string>
+    <string name="saved_routes_subtitle">Tap a route to plan it again with the latest weather, traffic and charger availability</string>
+    <string name="saved_routes_empty">No saved routes yet.\nPlan a trip and tap Save route to keep it here.</string>
+    <string name="saved_routes_plan_trip">Plan a trip</string>
+    <string name="saved_route_places">%1$s → %2$s</string>
+    <string name="saved_route_vehicle">%1$s · leaving with %2$d%% · %3$s</string>
+    <string name="saved_route_summary">%1$s · %2$s · %3$s · RM %4$s</string>
+    <string name="saved_route_incomplete">Last plan could not reach the destination</string>
+    <string name="saved_route_last_planned">Last planned %1$s</string>
+    <string name="saved_route_no_charging">no charging</string>
+    <plurals name="saved_route_stops">
+        <item quantity="one">%d stop</item>
+        <item quantity="other">%d stops</item>
+    </plurals>
+    <string name="saved_route_more">More options for %1$s</string>
+    <string name="saved_route_rename">Rename</string>
+    <string name="saved_route_edit">Edit in planner</string>
+    <string name="saved_route_delete">Delete</string>
+    <string name="saved_route_deleted">“%1$s” deleted</string>
+    <string name="saved_route_undo">Undo</string>
+    <string name="saved_route_rename_title">Rename route</string>
 
     <!-- Dashboard shortcut: route planner -->
     <string name="dashboard_plan_trip">Plan a trip</string>

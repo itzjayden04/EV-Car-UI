@@ -41,10 +41,10 @@ class RoutePlannerTest {
         assertSafe(plan)
         val stop = plan.stops.single()
         assertTrue(stop.connector == ChargingConnector.CCS && stop.chargerKw >= 120)
-        // Charges to a multiple of 5 that covers the rest of the trip, not to 80 %
-        assertTrue(stop.departPercent < 80 && stop.departPercent % 5 == 0.0)
-        assertTrue(plan.arrivalPercent in 10.0..20.0)
-        assertTrue(stop.chargeMinutes in 5.0..40.0)
+        // Charges only what the rest of the trip needs plus a small margin, not to 80 %
+        assertTrue(stop.departPercent < 80)
+        assertEquals(10.0 + RouteOptimizer.MARGIN_PERCENT, plan.arrivalPercent, 1.0)
+        assertTrue(stop.chargeMinutes in 1.0..40.0)
         assertTrue(stop.costRm > 0)
         assertEquals(plan.geometry.durationMinutes + plan.stops.sumOf { it.detourKm } / 40.0 * 60, plan.drivingMinutes, 1e-6)
     }

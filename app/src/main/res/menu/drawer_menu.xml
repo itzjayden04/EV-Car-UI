@@ -21,6 +21,10 @@
             android:title="@string/nav_route_planner" />
 
         <item
+            android:id="@+id/nav_saved_routes"
+            android:title="@string/nav_saved_routes" />
+
+        <item
             android:id="@+id/nav_activity"
             android:title="@string/nav_activity_logs" />
 

@@ -11,15 +11,32 @@ import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 
+/** A charger near the route that the car can use, and where it is along the route. */
+internal class Candidate(
+    val item: StationWithChargers,
+    val alongKm: Double,
+    /** Road distance from the route to the station, one way. */
+    val detourOneWayKm: Double,
+    val charger: ChargerEntity,
+    val effectiveKw: Double,
+    val pitStops: List<PitStop>
+) {
+    val stationId: Long get() = item.station.id
+}
+
+/** A stop decided by a planning strategy: where, and the battery level to leave with. */
+internal class Decision(val candidate: Candidate, val departPercent: Double)
+
 /**
  * Plans charging stops for a route.
  *
- * Greedy, like most EV planners: drive as far as the battery safely allows, then charge at
- * a station near the end of that reach. Among stations in the last [CHOICE_WINDOW_KM] of
- * reach, faster chargers are preferred. When the user wants pit stops (food, hotel,
- * restroom), the window widens to [PIT_STOP_WINDOW_KM] and matching stations win.
- * Each stop charges only as much as needed to finish the trip, up to
- * [PlanOptions.maxChargePercent], plus a small buffer.
+ * [RouteOptimizer] searches for the best combination of stops for the chosen
+ * [OptimiseFor]. If no combination finishes the trip, the greedy strategy below shows
+ * how far the car gets: drive as far as the battery safely allows, then charge at a
+ * station near the end of that reach, preferring fast chargers and wanted pit stops.
+ *
+ * Energy and time come from a [TripProfile], which includes weather, hills and traffic
+ * when they are known, or plain consumption and the routing service's time when not.
  */
 object RoutePlanner {
 
@@ -27,79 +44,124 @@ object RoutePlanner {
     private const val CHOICE_WINDOW_KM = 40.0
     private const val PIT_STOP_WINDOW_KM = 80.0
 
-    /** Extra charge on the last stop, so small consumption differences do not matter. */
+    /** Extra charge on greedy stops, so small consumption differences do not matter. */
     private const val ARRIVAL_BUFFER_PERCENT = 3.0
 
     /** Leaving the route to a station: road distance ≈ straight line × this. */
     private const val DETOUR_ROAD_FACTOR = 1.3
-    private const val DETOUR_KMH = 40.0
+    internal const val DETOUR_KMH = 40.0
 
     private const val MAX_STOPS = 12
-
-    private class Candidate(
-        val item: StationWithChargers,
-        val alongKm: Double,
-        /** Road distance from the route to the station, one way. */
-        val detourOneWayKm: Double,
-        val charger: ChargerEntity,
-        val effectiveKw: Double,
-        val pitStops: List<PitStop>
-    )
 
     fun plan(
         geometry: RouteGeometry,
         vehicle: VehicleModel,
         options: PlanOptions,
-        stations: List<StationWithChargers>
+        stations: List<StationWithChargers>,
+        profile: TripProfile = TripProfile.flat(geometry, vehicle)
     ): RoutePlan {
-        val percentPerKm = vehicle.percentPerKm
-        val total = geometry.distanceKm
-        val startRange = max(0.0, (options.startPercent - options.reservePercent) / percentPerKm)
-
+        val startRange = reachKm(profile, 0.0, (options.startPercent - options.reservePercent) / 100.0 * vehicle.batteryKwh)
         if (options.startPercent <= options.reservePercent) {
             return RoutePlan(
-                geometry, emptyList(), geometry.durationMinutes, 0.0, options.startPercent, 0.0,
-                startRange, PlanProblem.START_BELOW_RESERVE, 0.0
+                geometry, emptyList(), profile.totalMinutes, 0.0, options.startPercent, 0.0,
+                startRange, PlanProblem.START_BELOW_RESERVE, 0.0, options.optimiseFor, profile.summary
             )
         }
 
         val candidates = candidates(geometry, vehicle, options, stations)
+        val optimal = RouteOptimizer.optimise(profile, vehicle, options, candidates)
+        if (optimal != null) {
+            return build(geometry, profile, vehicle, options, optimal, startRange, problem = null)
+        }
+        // No complete plan exists: show how far the greedy strategy gets, and where it stops
+        val fastestPerStation = candidates.groupBy { it.stationId }.values.map { group -> group.maxBy { it.effectiveKw } }
+        val greedy = greedy(profile, vehicle, options, fastestPerStation)
+        return build(geometry, profile, vehicle, options, greedy, startRange, PlanProblem.NO_REACHABLE_CHARGER)
+    }
+
+    /** The 4a greedy strategy on its own, for comparison in tests. */
+    internal fun planGreedy(
+        geometry: RouteGeometry,
+        vehicle: VehicleModel,
+        options: PlanOptions,
+        stations: List<StationWithChargers>,
+        profile: TripProfile = TripProfile.flat(geometry, vehicle)
+    ): RoutePlan {
+        val startRange = reachKm(profile, 0.0, (options.startPercent - options.reservePercent) / 100.0 * vehicle.batteryKwh)
+        val fastestPerStation = candidates(geometry, vehicle, options, stations)
+            .groupBy { it.stationId }.values.map { group -> group.maxBy { it.effectiveKw } }
+        val decisions = greedy(profile, vehicle, options, fastestPerStation)
+        val complete = build(geometry, profile, vehicle, options, decisions, startRange, problem = null)
+        return if (complete.arrivalPercent >= options.reservePercent - 1e-9) complete
+        else build(geometry, profile, vehicle, options, decisions, startRange, PlanProblem.NO_REACHABLE_CHARGER)
+    }
+
+    /** The greedy decisions, up to the point where no charger is reachable. */
+    private fun greedy(
+        profile: TripProfile,
+        vehicle: VehicleModel,
+        options: PlanOptions,
+        candidates: List<Candidate>
+    ): List<Decision> {
+        val percentPerKwh = 100.0 / vehicle.batteryKwh
+        val total = profile.totalKm
+        val decisions = ArrayList<Decision>()
+        var position = 0.0
+        var battery = options.startPercent
+        while (battery - profile.kwhBetween(position, total) * percentPerKwh < options.reservePercent) {
+            val reachable = candidates.filter {
+                it.alongKm > position + 0.01 &&
+                    battery - legKwh(profile, position, it) * percentPerKwh >= options.reservePercent
+            }
+            if (reachable.isEmpty() || decisions.size >= MAX_STOPS) break
+            val chosen = choose(reachable, options)
+            val arrive = battery - legKwh(profile, position, chosen) * percentPerKwh
+            val neededToFinish =
+                (profile.kwhBetween(chosen.alongKm, total) + chosen.detourOneWayKm * profile.baseKwhPerKm) *
+                    percentPerKwh + options.reservePercent
+            val target = when {
+                neededToFinish + ARRIVAL_BUFFER_PERCENT >= options.maxChargePercent -> options.maxChargePercent
+                else -> roundUpTo5(neededToFinish + ARRIVAL_BUFFER_PERCENT)
+            }.coerceAtMost(100.0).let { max(it, min(arrive + 5.0, 100.0)) }
+            decisions.add(Decision(chosen, target))
+            battery = target - chosen.detourOneWayKm * profile.baseKwhPerKm * percentPerKwh
+            position = chosen.alongKm
+        }
+        return decisions
+    }
+
+    /** Energy from [fromKm] on the route to [to]'s station, including leaving the route. */
+    private fun legKwh(profile: TripProfile, fromKm: Double, to: Candidate): Double =
+        profile.kwhBetween(fromKm, to.alongKm) + to.detourOneWayKm * profile.baseKwhPerKm
+
+    /** Turns decisions into stops with exact battery levels, times and costs. */
+    private fun build(
+        geometry: RouteGeometry,
+        profile: TripProfile,
+        vehicle: VehicleModel,
+        options: PlanOptions,
+        decisions: List<Decision>,
+        startRange: Double,
+        problem: PlanProblem?
+    ): RoutePlan {
+        val percentPerKwh = 100.0 / vehicle.batteryKwh
         val stops = ArrayList<RouteStop>()
         var position = 0.0
         var battery = options.startPercent
         var chargingMinutes = 0.0
         var detourMinutes = 0.0
-        var problem: PlanProblem? = null
 
-        while (battery - (total - position) * percentPerKm < options.reservePercent) {
-            val reachable = candidates.filter {
-                it.alongKm > position + 0.01 &&
-                    battery - (it.alongKm - position + it.detourOneWayKm) * percentPerKm >= options.reservePercent
-            }
-            if (reachable.isEmpty() || stops.size >= MAX_STOPS) {
-                problem = PlanProblem.NO_REACHABLE_CHARGER
-                break
-            }
-            val chosen = choose(reachable, options)
-
-            val arrive = battery - (chosen.alongKm - position + chosen.detourOneWayKm) * percentPerKm
-            val neededToFinish =
-                (total - chosen.alongKm + chosen.detourOneWayKm) * percentPerKm + options.reservePercent
-            val target = when {
-                neededToFinish + ARRIVAL_BUFFER_PERCENT >= options.maxChargePercent -> options.maxChargePercent
-                else -> roundUpTo5(neededToFinish + ARRIVAL_BUFFER_PERCENT)
-            }.coerceAtMost(100.0).let { max(it, min(arrive + 5.0, 100.0)) }
-
-            val charge = ChargingSimulator.charge(
-                vehicle, arrive, target, chosen.charger.powerKw, chosen.charger.connector.isDc
-            )
+        for (decision in decisions) {
+            val chosen = decision.candidate
+            val arrive = battery - legKwh(profile, position, chosen) * percentPerKwh
+            val target = max(decision.departPercent, arrive)
+            val isDc = chosen.charger.connector.isDc
+            val charge = ChargingSimulator.charge(vehicle, arrive, target, chosen.charger.powerKw, isDc)
             val cost = PaymentCalculator.calculate(charge.energyKwh, chosen.charger.pricePerKwh, wasReserved = false)
-            val driveSoFar = drivingMinutesTo(geometry, chosen.alongKm) + detourMinutes +
-                chosen.detourOneWayKm / DETOUR_KMH * 60.0
-
+            val oneWayMinutes = chosen.detourOneWayKm / DETOUR_KMH * 60.0
             stops.add(
                 RouteStop(
-                    stationId = chosen.item.station.id,
+                    stationId = chosen.stationId,
                     stationName = chosen.item.station.name,
                     latitude = chosen.item.station.latitude,
                     longitude = chosen.item.station.longitude,
@@ -115,54 +177,103 @@ object RoutePlanner {
                     chargeMinutes = charge.elapsedMinutes,
                     energyKwh = charge.energyKwh,
                     costRm = cost.total,
-                    arriveAfterMinutes = driveSoFar + chargingMinutes,
+                    arriveAfterMinutes = profile.minutesAt(chosen.alongKm) + detourMinutes + oneWayMinutes + chargingMinutes,
                     facilities = chosen.item.station.facilities,
-                    pitStops = chosen.pitStops
+                    pitStops = chosen.pitStops,
+                    alternatives = alternatives(chosen, vehicle, arrive, target)
                 )
             )
             chargingMinutes += charge.elapsedMinutes
-            detourMinutes += chosen.detourOneWayKm * 2 / DETOUR_KMH * 60.0
-            battery = target - chosen.detourOneWayKm * percentPerKm
+            detourMinutes += oneWayMinutes * 2
+            battery = target - chosen.detourOneWayKm * profile.baseKwhPerKm * percentPerKwh
             position = chosen.alongKm
         }
 
-        val arrival = battery - (total - position) * percentPerKm
+        val arrival = battery - profile.kwhBetween(position, profile.totalKm) * percentPerKwh
+        val problemAt = if (problem != null) {
+            reachKm(profile, position, (battery - options.reservePercent) / percentPerKwh)
+        } else {
+            null
+        }
         return RoutePlan(
             geometry = geometry,
             stops = stops,
-            drivingMinutes = geometry.durationMinutes + detourMinutes,
+            drivingMinutes = profile.totalMinutes + detourMinutes,
             chargingMinutes = chargingMinutes,
             arrivalPercent = arrival,
             chargingCostRm = stops.sumOf { it.costRm },
             startRangeKm = startRange,
             problem = problem,
-            problemAtKm = if (problem != null) position + max(0.0, (battery - options.reservePercent) / percentPerKm) else null
+            problemAtKm = problemAt,
+            optimisedFor = options.optimiseFor,
+            conditions = profile.summary
         )
     }
 
-    /** Stations near the route that have a working charger this car can use. */
-    private fun candidates(
+    /** Other usable chargers at the stop's station, with the time and cost of the same charge. */
+    private fun alternatives(chosen: Candidate, vehicle: VehicleModel, arrive: Double, target: Double): List<ChargerOption> =
+        usableChargers(chosen.item, vehicle)
+            .filter { it.connector != chosen.charger.connector || it.powerKw != chosen.charger.powerKw }
+            .distinctBy { it.connector to it.powerKw }
+            .map { charger ->
+                val charge = ChargingSimulator.charge(vehicle, arrive, target, charger.powerKw, charger.connector.isDc)
+                ChargerOption(
+                    label = charger.label,
+                    connector = charger.connector,
+                    chargerKw = charger.powerKw,
+                    effectiveKw = effectiveKw(charger, vehicle),
+                    pricePerKwh = charger.pricePerKwh,
+                    minutes = charge.elapsedMinutes,
+                    costRm = PaymentCalculator.calculate(charge.energyKwh, charger.pricePerKwh, false).total
+                )
+            }
+            .sortedBy { it.minutes }
+
+    /** Kilometre mark where [availableKwh] runs out, driving from [fromKm]. */
+    private fun reachKm(profile: TripProfile, fromKm: Double, availableKwh: Double): Double {
+        if (availableKwh <= 0) return fromKm
+        val goal = profile.kwhAt(fromKm) + availableKwh
+        if (profile.totalKwh <= goal) {
+            // Beyond the destination: extend at the base consumption
+            return profile.totalKm + (goal - profile.totalKwh) / profile.baseKwhPerKm
+        }
+        var low = fromKm
+        var high = profile.totalKm
+        repeat(50) {
+            val mid = (low + high) / 2
+            if (profile.kwhAt(mid) < goal) low = mid else high = mid
+        }
+        return low
+    }
+
+    private fun usableChargers(item: StationWithChargers, vehicle: VehicleModel): List<ChargerEntity> =
+        item.chargers.filter { it.connector in vehicle.connectors && it.status != ChargerStatus.OUT_OF_SERVICE }
+
+    /**
+     * Chargers near the route that the car can use: one candidate for each kind of
+     * charger (connector, power, price) at each station, so the optimiser can choose,
+     * for example, a cheaper slower charger when optimising for cost.
+     */
+    internal fun candidates(
         geometry: RouteGeometry,
         vehicle: VehicleModel,
         options: PlanOptions,
         stations: List<StationWithChargers>
     ): List<Candidate> {
         val projection = RouteProjection(geometry)
-        return stations.mapNotNull { item ->
-            val usable = item.chargers.filter {
-                it.connector in vehicle.connectors && it.status != ChargerStatus.OUT_OF_SERVICE
-            }
-            val best = usable.maxByOrNull { effectiveKw(it, vehicle) } ?: return@mapNotNull null
+        return stations.flatMap { item ->
+            val usable = usableChargers(item, vehicle)
+            if (usable.isEmpty()) return@flatMap emptyList()
             val p = projection.project(com.example.evcarui.charging.LatLng(item.station.latitude, item.station.longitude))
-            if (p.offsetKm > options.corridorKm) return@mapNotNull null
-            Candidate(
-                item, p.alongKm, p.offsetKm * DETOUR_ROAD_FACTOR, best, effectiveKw(best, vehicle),
-                PitStops.parse(item.station.nearbyPlaces)
-            )
-        }
+            if (p.offsetKm > options.corridorKm) return@flatMap emptyList()
+            val pitStops = PitStops.parse(item.station.nearbyPlaces)
+            usable.distinctBy { Triple(it.connector, it.powerKw, it.pricePerKwh) }.map { charger ->
+                Candidate(item, p.alongKm, p.offsetKm * DETOUR_ROAD_FACTOR, charger, effectiveKw(charger, vehicle), pitStops)
+            }
+        }.sortedBy { it.alongKm }
     }
 
-    private fun effectiveKw(charger: ChargerEntity, vehicle: VehicleModel): Double =
+    internal fun effectiveKw(charger: ChargerEntity, vehicle: VehicleModel): Double =
         min(charger.powerKw, if (charger.connector.isDc) vehicle.maxDcKw else vehicle.maxAcKw)
 
     /**
@@ -182,10 +293,6 @@ object RoutePlanner {
             progress + speed + 2.0 * pitStops - c.detourOneWayKm / 10.0
         }
     }
-
-    /** Driving time to [alongKm], assuming an even speed along the route. */
-    private fun drivingMinutesTo(geometry: RouteGeometry, alongKm: Double): Double =
-        if (geometry.distanceKm <= 0) 0.0 else geometry.durationMinutes * alongKm / geometry.distanceKm
 
     private fun roundUpTo5(percent: Double): Double = ceil(percent / 5.0) * 5.0
 }
