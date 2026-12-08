@@ -2,4 +2,19 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!--
+        EV Car UI palette (light theme).
+        Dark-theme values live in values-night/colors.xml under the same names,
+        so layouts only ever refer to these names, never to raw hex codes.
+    -->
+    <color name="ev_purple">#3026B9</color>             <!-- Brand / accent -->
+    <color name="ev_on_purple">#FFFFFF</color>          <!-- Text and icons on purple -->
+    <color name="ev_purple_track">#E8E6F5</color>       <!-- Progress-bar track -->
+    <color name="ev_icon_background">#F0EEFF</color>    <!-- Activity-log icon tile -->
+    <color name="ev_background">#F5F5F7</color>         <!-- Screen background -->
+    <color name="ev_surface">#FFFFFF</color>            <!-- Cards and buttons -->
+    <color name="ev_text_primary">#202027</color>       <!-- Headings, main text -->
+    <color name="ev_text_secondary">#777780</color>     <!-- Subtitles, captions -->
+    <color name="ev_divider">#E4E4EA</color>            <!-- Separators -->
 </resources>

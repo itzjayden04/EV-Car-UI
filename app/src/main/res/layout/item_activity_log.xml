@@ -3,10 +3,11 @@
 <androidx.cardview.widget.CardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
-    app:cardBackgroundColor="#FFFFFF"
+    app:cardBackgroundColor="@color/ev_surface"
     app:cardCornerRadius="16dp"
     app:cardElevation="2dp">
 
@@ -22,9 +23,9 @@
             android:id="@+id/tvActivityIcon"
             android:layout_width="44dp"
             android:layout_height="44dp"
-            android:background="#F0EEFF"
+            android:background="@color/ev_icon_background"
             android:gravity="center"
-            android:text="⚡"
+            tools:text="⚡"
             android:textSize="22sp" />
 
         <!-- Activity Information -->
@@ -39,8 +40,8 @@
                 android:id="@+id/tvActivityName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Engine activated"
-                android:textColor="#202027"
+                tools:text="Engine activated"
+                android:textColor="@color/ev_text_primary"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -49,8 +50,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
-                android:text="Today, 10:30 AM"
-                android:textColor="#777780"
+                tools:text="08 Dec 2026, 10:30 AM"
+                android:textColor="@color/ev_text_secondary"
                 android:textSize="12sp" />
 
         </LinearLayout>
@@ -60,8 +61,8 @@
             android:id="@+id/tvActivityStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Activated"
-            android:textColor="#3026B9"
+            tools:text="Activated"
+            android:textColor="@color/ev_purple"
             android:textSize="12sp"
             android:textStyle="bold" />
 

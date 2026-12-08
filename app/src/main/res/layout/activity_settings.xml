@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- Settings screen: follows the same header and card style as Activity Logs -->
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/settingsMain"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ev_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- Back Button -->
+        <TextView
+            android:id="@+id/btnBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:contentDescription="@string/back_to_dashboard"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="‹"
+            android:textColor="@color/ev_purple"
+            android:textSize="40sp" />
+
+        <!-- Screen Title -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/settings_title"
+            android:textColor="@color/ev_text_primary"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/settings_subtitle"
+            android:textColor="@color/ev_text_secondary"
+            android:textSize="14sp" />
+
+        <!-- ===================== Appearance ===================== -->
+        <TextView
+            style="@style/EVCarUI.SectionHeading"
+            android:text="@string/settings_section_appearance" />
+
+        <androidx.cardview.widget.CardView style="@style/EVCarUI.Card">
+
+            <LinearLayout style="@style/EVCarUI.SettingRow">
+
+                <LinearLayout style="@style/EVCarUI.SettingTextColumn">
+
+                    <TextView
+                        style="@style/EVCarUI.SettingTitle"
+                        android:text="@string/settings_dark_mode" />
+
+                    <TextView
+                        style="@style/EVCarUI.SettingDescription"
+                        android:text="@string/settings_dark_mode_description" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchDarkMode"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/settings_dark_mode" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- ======================== Units ======================== -->
+        <TextView
+            style="@style/EVCarUI.SectionHeading"
+            android:text="@string/settings_section_units" />
+
+        <androidx.cardview.widget.CardView style="@style/EVCarUI.Card">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- Distance unit -->
+                <LinearLayout style="@style/EVCarUI.SettingRow">
+
+                    <TextView
+                        style="@style/EVCarUI.SettingTitle"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/settings_distance_unit" />
+
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/toggleDistanceUnit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <Button
+                            android:id="@+id/btnUnitKm"
+                            style="@style/EVCarUI.ToggleButton"
+                            android:text="@string/settings_unit_km" />
+
+                        <Button
+                            android:id="@+id/btnUnitMiles"
+                            style="@style/EVCarUI.ToggleButton"
+                            android:text="@string/settings_unit_miles" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+                </LinearLayout>
+
+                <View style="@style/EVCarUI.Divider" />
+
+                <!-- Temperature unit -->
+                <LinearLayout style="@style/EVCarUI.SettingRow">
+
+                    <TextView
+                        style="@style/EVCarUI.SettingTitle"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/settings_temperature_unit" />
+
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/toggleTemperatureUnit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <Button
+                            android:id="@+id/btnUnitCelsius"
+                            style="@style/EVCarUI.ToggleButton"
+                            android:text="@string/settings_unit_celsius" />
+
+                        <Button
+                            android:id="@+id/btnUnitFahrenheit"
+                            style="@style/EVCarUI.ToggleButton"
+                            android:text="@string/settings_unit_fahrenheit" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+                </LinearLayout>
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- ==================== Notifications ==================== -->
+        <TextView
+            style="@style/EVCarUI.SectionHeading"
+            android:text="@string/settings_section_notifications" />
+
+        <androidx.cardview.widget.CardView style="@style/EVCarUI.Card">
+
+            <LinearLayout style="@style/EVCarUI.SettingRow">
+
+                <LinearLayout style="@style/EVCarUI.SettingTextColumn">
+
+                    <TextView
+                        style="@style/EVCarUI.SettingTitle"
+                        android:text="@string/settings_notifications" />
+
+                    <TextView
+                        style="@style/EVCarUI.SettingDescription"
+                        android:text="@string/settings_notifications_description" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchNotifications"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/settings_notifications" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- ====================== Charging ====================== -->
+        <TextView
+            style="@style/EVCarUI.SectionHeading"
+            android:text="@string/settings_section_charging" />
+
+        <androidx.cardview.widget.CardView style="@style/EVCarUI.Card">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    style="@style/EVCarUI.SettingTitle"
+                    android:text="@string/settings_connector" />
+
+                <TextView
+                    style="@style/EVCarUI.SettingDescription"
+                    android:text="@string/settings_connector_description" />
+
+                <!-- Chips are created in SettingsActivity from the ChargingConnector enum -->
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupConnector"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    app:selectionRequired="true"
+                    app:singleSelection="true" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+    </LinearLayout>
+</ScrollView>

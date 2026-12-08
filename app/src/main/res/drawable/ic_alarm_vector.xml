@@ -8,7 +8,7 @@
     <!-- Bell outline -->
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#3026B9"
+        android:strokeColor="@color/ev_purple"
         android:strokeWidth="2.8"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
@@ -17,7 +17,7 @@
     <!-- Bell clapper -->
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#3026B9"
+        android:strokeColor="@color/ev_purple"
         android:strokeWidth="2.8"
         android:strokeLineCap="round"
         android:pathData="M20,39 Q24,43 28,39" />
@@ -25,7 +25,7 @@
     <!-- Left sound wave -->
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#3026B9"
+        android:strokeColor="@color/ev_purple"
         android:strokeWidth="2.8"
         android:strokeLineCap="round"
         android:pathData="M8,17 Q4,23 8,29" />
@@ -33,7 +33,7 @@
     <!-- Right sound wave -->
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#3026B9"
+        android:strokeColor="@color/ev_purple"
         android:strokeWidth="2.8"
         android:strokeLineCap="round"
         android:pathData="M40,17 Q44,23 40,29" />

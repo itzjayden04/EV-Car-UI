@@ -8,7 +8,7 @@
     <!-- Open trunk lid -->
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#3026B9"
+        android:strokeColor="@color/ev_purple"
         android:strokeWidth="2.8"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
@@ -17,7 +17,7 @@
     <!-- Vehicle rear body -->
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#3026B9"
+        android:strokeColor="@color/ev_purple"
         android:strokeWidth="2.8"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
@@ -26,7 +26,7 @@
     <!-- Bumper -->
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#3026B9"
+        android:strokeColor="@color/ev_purple"
         android:strokeWidth="2.8"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"

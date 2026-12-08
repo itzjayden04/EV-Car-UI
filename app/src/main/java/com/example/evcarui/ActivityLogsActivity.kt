@@ -1,83 +1,91 @@
-
 package com.example.evcarui
 
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import android.widget.Toast
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
 
 class ActivityLogsActivity : AppCompatActivity() {
 
     private lateinit var rvActivityLogs: RecyclerView
+    private lateinit var tvEmptyLogs: TextView
+    private lateinit var btnClearLogs: MaterialButton
+
+    private val adapter = ActivityLogAdapter()
+
+    /** Number of records currently shown; used in the confirmation message. */
+    private var currentLogCount = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_logs)
+        findViewById<View>(R.id.activityLogsMain).applySystemBarInsetsAsPadding()
 
-        // Find RecyclerView
         rvActivityLogs = findViewById(R.id.rvActivityLogs)
+        tvEmptyLogs = findViewById(R.id.tvEmptyLogs)
+        btnClearLogs = findViewById(R.id.btnClearLogs)
 
-        // Set RecyclerView layout manager
         rvActivityLogs.layoutManager = LinearLayoutManager(this)
-
-        // Find empty-state message
-        val tvEmptyLogs = findViewById<TextView>(R.id.tvEmptyLogs)
-
-        // Retrieve records from SharedPreferences
-        val activityList = ActivityLogRepository.getLogs(this)
-
-        // Check whether activity records exist
-        if (activityList.isEmpty()) {
-
-            rvActivityLogs.visibility = View.GONE
-            tvEmptyLogs.visibility = View.VISIBLE
-
-        } else {
-
-            rvActivityLogs.visibility = View.VISIBLE
-            tvEmptyLogs.visibility = View.GONE
-
-        }
-
-        // Set up RecyclerView adapter
-        val adapter = ActivityLogAdapter(activityList)
         rvActivityLogs.adapter = adapter
 
-        // Find Clear Logs button
-        val btnClearLogs = findViewById<MaterialButton>(R.id.btnClearLogs)
-
-        // Clear all saved activity records
-        btnClearLogs.setOnClickListener {
-
-            // Delete records from SharedPreferences
-            ActivityLogRepository.clearLogs(this)
-
-            // Clear RecyclerView
-            rvActivityLogs.adapter = ActivityLogAdapter(emptyList())
-
-            // Hide RecyclerView
-            rvActivityLogs.visibility = View.GONE
-
-            // Display empty-state message
-            tvEmptyLogs.visibility = View.VISIBLE
-
-            // Show confirmation
-            Toast.makeText(
-                this,
-                "All activity logs cleared",
-                Toast.LENGTH_SHORT
-            ).show()
+        // Observe the database: the list (and empty state) update automatically
+        // whenever records are added or cleared.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                ActivityLogRepository.observeLogs(this@ActivityLogsActivity).collect { logs ->
+                    showLogs(logs)
+                }
+            }
         }
 
-        // Back button
-        val btnBack = findViewById<TextView>(R.id.btnBack)
+        // Clear all saved activity records, after confirmation
+        btnClearLogs.setOnClickListener { confirmClearLogs() }
 
-        btnBack.setOnClickListener {
-            finish()
+        // Back button
+        findViewById<TextView>(R.id.btnBack).setOnClickListener { finish() }
+    }
+
+    private fun showLogs(logs: List<ActivityLog>) {
+        currentLogCount = logs.size
+        adapter.submitList(logs)
+
+        val isEmpty = logs.isEmpty()
+        rvActivityLogs.visibility = if (isEmpty) View.GONE else View.VISIBLE
+        tvEmptyLogs.visibility = if (isEmpty) View.VISIBLE else View.GONE
+
+        // Nothing to clear when the list is empty
+        btnClearLogs.isEnabled = !isEmpty
+        btnClearLogs.alpha = if (isEmpty) 0.5f else 1f
+    }
+
+    private fun confirmClearLogs() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.clear_logs_dialog_title)
+            .setMessage(getString(R.string.clear_logs_dialog_message, currentLogCount))
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.clear_logs_confirm) { _, _ -> clearLogs() }
+            .show()
+    }
+
+    private fun clearLogs() {
+        lifecycleScope.launch {
+            val message = try {
+                ActivityLogRepository.clearLogs(this@ActivityLogsActivity)
+                R.string.logs_cleared
+            } catch (e: Exception) {
+                R.string.logs_clear_failed
+            }
+            // The list itself updates through the database observer above
+            Toast.makeText(this@ActivityLogsActivity, message, Toast.LENGTH_SHORT).show()
         }
     }
 }

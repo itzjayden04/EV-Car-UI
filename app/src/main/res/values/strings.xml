@@ -14,8 +14,11 @@
     <!-- Battery information -->
     <string name="battery_percentage">85% Battery</string>
 
-    <!-- Vehicle range -->
-    <string name="vehicle_range">Range: 320 km</string>
+    <!-- Vehicle range; %1$s is a formatted distance such as "320 km" -->
+    <string name="vehicle_range">Range: %1$s</string>
+
+    <!-- Demo outside temperature; %1$s is a formatted temperature such as "28°C" -->
+    <string name="outside_temperature">Outside: %1$s</string>
 
     <!-- Previous placeholder text (currently unused) -->
     <string name="vehicle_illustration">Vehicle Illustration</string>
@@ -34,5 +37,71 @@
 
     <!-- Lock control button -->
     <string name="control_lock">Lock</string>
+
+    <!-- Navigation drawer -->
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_activity_logs">Activity Logs</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_about">About</string>
+    <string name="open_navigation_menu">Open navigation menu</string>
+
+    <!-- Shared -->
+    <string name="back">Back</string>
+    <string name="back_to_dashboard">Back to dashboard</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Activity Logs -->
+    <string name="activity_logs_title">Activity Logs</string>
+    <string name="activity_logs_subtitle">Your recent vehicle activities</string>
+    <string name="clear_logs">Clear Logs</string>
+    <string name="empty_logs">No Activities Yet\nYour vehicle activities will appear here once you start using the controls.</string>
+    <string name="clear_logs_dialog_title">Clear all activity logs?</string>
+    <string name="clear_logs_dialog_message">This permanently deletes all %1$d activity records. This cannot be undone.</string>
+    <string name="clear_logs_confirm">Clear</string>
+    <string name="logs_cleared">All activity logs cleared</string>
+    <string name="logs_clear_failed">Could not clear activity logs. Please try again.</string>
+    <string name="log_save_failed">Could not save this activity to the log.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">Changes are saved automatically</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_dark_mode">Dark Mode</string>
+    <string name="settings_dark_mode_description">Use a dark theme throughout the app</string>
+    <string name="settings_section_units">Units</string>
+    <string name="settings_distance_unit">Distance</string>
+    <string name="settings_unit_km">KM</string>
+    <string name="settings_unit_miles">Miles</string>
+    <string name="settings_temperature_unit">Temperature</string>
+    <string name="settings_unit_celsius">°C</string>
+    <string name="settings_unit_fahrenheit">°F</string>
+    <string name="settings_section_notifications">Notifications</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications_description">Vehicle alerts, such as when the alarm is activated</string>
+    <string name="settings_notifications_denied">Notification permission was denied. You can allow it in the system settings.</string>
+    <string name="settings_section_charging">Charging</string>
+    <string name="settings_connector">Preferred connector</string>
+    <string name="settings_connector_description">Used to filter charging stations</string>
+
+    <!-- About -->
+    <string name="about_title">About</string>
+    <string name="about_logo_description">EV Car UI logo</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_tagline">Smart EV Management Application</string>
+    <string name="about_section_description">About the app</string>
+    <string name="about_description">EV Car UI is a smart electric-vehicle companion app. It lets you control your vehicle, review its activity history and personalise how information is displayed. New modules for charging, route planning, vehicle health, community reports and an AI assistant are being added.</string>
+    <string name="about_section_features">Main features</string>
+    <string name="about_features">• Vehicle dashboard with battery level and driving range\n• Remote controls: engine, trunk, alarm and lock\n• Activity Logs with timestamps, stored in a local database\n• Dark Mode, distance and temperature units\n• Notification and charging-connector preferences</string>
+    <string name="about_section_developer">Developer</string>
+    <string name="about_developer">Kow Yong Chen\nUniversity project — not for commercial use</string>
+    <string name="about_section_technologies">Technologies used</string>
+    <string name="about_technologies">• Kotlin\n• Android SDK with Material Design 3\n• Room database (SQLite)\n• SharedPreferences\n• Kotlin Coroutines and Flow\n• RecyclerView</string>
+    <string name="about_copyright">© 2026 Kow Yong Chen. All rights reserved.</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_vehicle">Vehicle alerts</string>
+    <string name="notification_channel_vehicle_description">Security and status alerts from your vehicle</string>
+    <string name="notification_alarm_title">Vehicle alarm activated</string>
+    <string name="notification_alarm_message">The alarm on your %1$s is now active.</string>
 
 </resources>
