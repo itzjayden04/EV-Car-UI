@@ -73,6 +73,39 @@ object ChargingFormat {
         StationAvailability.UNAVAILABLE -> R.drawable.ic_map_pin_unavailable
     }
 
+    /** "18 min" or "1 h 05 min" for a (simulated) number of minutes. */
+    fun duration(context: Context, minutes: Double): String {
+        val total = kotlin.math.ceil(minutes - 1e-9).toInt().coerceAtLeast(0)
+        return if (total < 60) context.getString(R.string.session_minutes, total)
+        else context.getString(R.string.session_hours_minutes, total / 60, total % 60)
+    }
+
+    /** kWh with two decimals: "12.40" */
+    fun energy(kwh: Double): String = String.format(Locale.US, "%.2f", kwh)
+
+    /** Battery percentage for display, never showing 100 % before it is really full. */
+    fun percent(value: Double): Int = kotlin.math.floor(value + 1e-6).toInt().coerceIn(0, 100)
+
+    fun dateTime(context: Context, millis: Long): String =
+        DateFormat.getMediumDateFormat(context).format(Date(millis)) + ", " + time(context, millis)
+
+    @androidx.annotation.StringRes
+    fun statusText(status: SessionStatus): Int = when (status) {
+        SessionStatus.RESERVED -> R.string.session_status_reserved
+        SessionStatus.CHARGING -> R.string.session_status_charging
+        SessionStatus.COMPLETED -> R.string.session_status_completed
+        SessionStatus.PAID -> R.string.session_status_paid
+        SessionStatus.CANCELLED -> R.string.session_status_cancelled
+        SessionStatus.EXPIRED -> R.string.session_status_expired
+    }
+
+    @ColorRes
+    fun colorFor(status: SessionStatus): Int = when (status) {
+        SessionStatus.RESERVED, SessionStatus.CHARGING, SessionStatus.COMPLETED -> R.color.ev_purple
+        SessionStatus.PAID -> R.color.ev_status_available
+        SessionStatus.CANCELLED, SessionStatus.EXPIRED -> R.color.ev_text_secondary
+    }
+
     /** Current minute of the day (0..1439) in the device's time zone. */
     fun minuteOfDay(now: Long): Int {
         val calendar = java.util.Calendar.getInstance().apply { timeInMillis = now }

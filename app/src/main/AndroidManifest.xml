@@ -50,6 +50,16 @@
             android:name=".charging.StationDetailsActivity"
             android:exported="false" />
 
+        <!-- Reservation, live charging, payment and receipt -->
+        <activity
+            android:name=".charging.ChargingSessionActivity"
+            android:exported="false" />
+
+        <!-- Past charging sessions -->
+        <activity
+            android:name=".charging.ChargingHistoryActivity"
+            android:exported="false" />
+
         <!-- Main Dashboard Screen -->
         <activity
             android:name=".MainActivity"

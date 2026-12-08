@@ -1,0 +1,428 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+    One reservation / charging session. Only the card for the current status is shown:
+    reserved → live charging → summary + payment → receipt (or cancelled / expired).
+-->
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/sessionMain"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ev_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:id="@+id/btnBack"
+            style="@style/EVCarUI.BackButton" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/session_title"
+            android:textColor="@color/ev_text_secondary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/tvSessionStation"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/ev_text_primary"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            tools:text="VoltHub KL Sentral" />
+
+        <TextView
+            android:id="@+id/tvSessionCharger"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/ev_text_secondary"
+            android:textSize="14sp"
+            tools:text="Bay 2 · CCS · 50 kW · RM 1.20/kWh" />
+
+        <TextView
+            android:id="@+id/tvSessionStatus"
+            style="@style/EVCarUI.DemoBadge"
+            android:layout_marginTop="10dp"
+            android:textSize="13sp"
+            tools:text="Charging" />
+
+        <!-- ================= Reserved ================= -->
+        <LinearLayout
+            android:id="@+id/groupReserved"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <TextView
+                style="@style/EVCarUI.SectionHeading"
+                android:text="@string/session_section_reservation" />
+
+            <androidx.cardview.widget.CardView style="@style/EVCarUI.Card">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:id="@+id/tvCountdown"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFeatureSettings="tnum"
+                        android:textColor="@color/ev_purple"
+                        android:textSize="48sp"
+                        android:textStyle="bold"
+                        tools:text="14:32" />
+
+                    <TextView
+                        android:id="@+id/tvReservedUntil"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center"
+                        android:textColor="@color/ev_text_primary"
+                        android:textSize="14sp"
+                        tools:text="Your charger is held until 3:15 PM. Plug in and start charging before then." />
+
+                    <TextView
+                        android:id="@+id/tvReservedFee"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center"
+                        android:textColor="@color/ev_text_secondary"
+                        android:textSize="12sp"
+                        tools:text="A reservation fee of RM 1.00 is added to your bill." />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnStartReserved"
+                style="@style/EVCarUI.PrimaryButton"
+                android:layout_marginTop="20dp"
+                android:text="@string/station_start_charging" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCancelReservation"
+                style="@style/EVCarUI.SecondaryButton"
+                android:layout_marginTop="8dp"
+                android:text="@string/session_cancel_reservation" />
+        </LinearLayout>
+
+        <!-- ================= Charging ================= -->
+        <LinearLayout
+            android:id="@+id/groupCharging"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <TextView
+                style="@style/EVCarUI.SectionHeading"
+                android:text="@string/session_section_charging" />
+
+            <androidx.cardview.widget.CardView style="@style/EVCarUI.Card">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="bottom"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvLiveBattery"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFeatureSettings="tnum"
+                            android:textColor="@color/ev_purple"
+                            android:textSize="48sp"
+                            android:textStyle="bold"
+                            tools:text="62%" />
+
+                        <TextView
+                            android:id="@+id/tvLiveTarget"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="12dp"
+                            android:textColor="@color/ev_text_secondary"
+                            android:textSize="14sp"
+                            tools:text="Target 80%" />
+                    </LinearLayout>
+
+                    <ProgressBar
+                        android:id="@+id/pbLiveBattery"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="10dp"
+                        android:layout_marginTop="6dp"
+                        android:max="1000"
+                        android:progressBackgroundTint="@color/ev_purple_track"
+                        android:progressTint="@color/ev_purple"
+                        tools:progress="620" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:orientation="horizontal">
+
+                        <LinearLayout style="@style/EVCarUI.StatColumn">
+
+                            <TextView
+                                android:id="@+id/tvLivePower"
+                                style="@style/EVCarUI.StatValue"
+                                tools:text="50 kW" />
+
+                            <TextView
+                                style="@style/EVCarUI.StatLabel"
+                                android:text="@string/session_label_power" />
+                        </LinearLayout>
+
+                        <LinearLayout style="@style/EVCarUI.StatColumn">
+
+                            <TextView
+                                android:id="@+id/tvLiveEnergy"
+                                style="@style/EVCarUI.StatValue"
+                                tools:text="12.40 kWh" />
+
+                            <TextView
+                                style="@style/EVCarUI.StatLabel"
+                                android:text="@string/session_label_energy" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <LinearLayout style="@style/EVCarUI.StatColumn">
+
+                            <TextView
+                                android:id="@+id/tvLiveCost"
+                                style="@style/EVCarUI.StatValue"
+                                tools:text="RM 14.88" />
+
+                            <TextView
+                                style="@style/EVCarUI.StatLabel"
+                                android:text="@string/session_label_cost" />
+                        </LinearLayout>
+
+                        <LinearLayout style="@style/EVCarUI.StatColumn">
+
+                            <TextView
+                                android:id="@+id/tvLiveTimeLeft"
+                                style="@style/EVCarUI.StatValue"
+                                tools:text="18 min" />
+
+                            <TextView
+                                style="@style/EVCarUI.StatLabel"
+                                android:text="@string/session_label_time_left" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/session_demo_speed"
+                        android:textColor="@color/ev_text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnStopCharging"
+                style="@style/EVCarUI.PrimaryButton"
+                android:layout_marginTop="20dp"
+                android:text="@string/session_stop" />
+        </LinearLayout>
+
+        <!-- ============ Summary (awaiting payment and paid) ============ -->
+        <LinearLayout
+            android:id="@+id/groupSummary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <!-- Receipt header, only once paid -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardReceipt"
+                style="@style/EVCarUI.Card"
+                android:layout_marginTop="24dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:background="@drawable/bg_status_dot"
+                        android:backgroundTint="@color/ev_status_available"
+                        android:gravity="center"
+                        android:text="✓"
+                        android:textColor="@color/white"
+                        android:textSize="28sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/session_receipt_title"
+                        android:textColor="@color/ev_text_primary"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvReceiptReference"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:fontFeatureSettings="tnum"
+                        android:textColor="@color/ev_text_primary"
+                        android:textSize="14sp"
+                        tools:text="Reference: EV-000012-3FA9" />
+
+                    <TextView
+                        android:id="@+id/tvReceiptPaidWith"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textColor="@color/ev_text_secondary"
+                        android:textSize="13sp"
+                        tools:text="E-wallet · 8 Dec 2026, 3:20 PM" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <TextView
+                style="@style/EVCarUI.SectionHeading"
+                android:text="@string/session_section_summary" />
+
+            <androidx.cardview.widget.CardView style="@style/EVCarUI.Card">
+
+                <!-- Rows are added by ChargingSessionActivity (item_summary_row.xml) -->
+                <LinearLayout
+                    android:id="@+id/containerSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingVertical="8dp" />
+            </androidx.cardview.widget.CardView>
+
+            <!-- Payment, only while awaiting payment -->
+            <LinearLayout
+                android:id="@+id/groupPayment"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/EVCarUI.SectionHeading"
+                    android:text="@string/session_section_payment" />
+
+                <androidx.cardview.widget.CardView style="@style/EVCarUI.Card">
+
+                    <RadioGroup
+                        android:id="@+id/rgPaymentMethod"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="4dp" />
+                </androidx.cardview.widget.CardView>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPay"
+                    style="@style/EVCarUI.PrimaryButton"
+                    android:layout_marginTop="20dp"
+                    tools:text="Pay RM 16.15" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:text="@string/session_payment_simulated"
+                    android:textColor="@color/ev_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- After payment -->
+            <LinearLayout
+                android:id="@+id/groupPaidActions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnDone"
+                    style="@style/EVCarUI.PrimaryButton"
+                    android:layout_marginTop="20dp"
+                    android:text="@string/session_done" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnViewHistory"
+                    style="@style/EVCarUI.SecondaryButton"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/session_view_history" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ============ Cancelled / expired ============ -->
+        <LinearLayout
+            android:id="@+id/groupEnded"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <androidx.cardview.widget.CardView
+                style="@style/EVCarUI.Card"
+                android:layout_marginTop="24dp">
+
+                <TextView
+                    android:id="@+id/tvEndedMessage"
+                    style="@style/EVCarUI.AboutBody"
+                    tools:text="This reservation was cancelled. No fee was charged." />
+            </androidx.cardview.widget.CardView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFindAnother"
+                style="@style/EVCarUI.PrimaryButton"
+                android:layout_marginTop="20dp"
+                android:text="@string/session_find_another" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

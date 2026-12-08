@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.annotation.StringRes
 import androidx.room.withTransaction
 import com.example.evcarui.ActivityLogRepository
+import com.example.evcarui.NotificationHelper
 import com.example.evcarui.R
 import com.example.evcarui.VehicleStateRepository
 import com.example.evcarui.data.ChargerEntity
@@ -38,6 +39,7 @@ object ChargingSessionRepository {
     /** How long a reservation holds a charger (real time). */
     const val RESERVATION_HOLD_MILLIS = 15 * 60_000L
 
+    private const val NOTIFICATION_ID_CHARGING_COMPLETE = 1002
     const val DEFAULT_TARGET_PERCENT = 80
 
     private val mutex = Mutex()
@@ -189,7 +191,18 @@ object ChargingSessionRepository {
 
             SessionStatus.CHARGING -> {
                 val end = expectedEnd(session)
-                if (now >= end) complete(context, db, session, end)
+                if (now >= end) {
+                    complete(context, db, session, end)
+                    // Shown only if notifications are enabled in Settings
+                    NotificationHelper.notify(
+                        context, NOTIFICATION_ID_CHARGING_COMPLETE,
+                        context.getString(R.string.session_complete_notification_title),
+                        context.getString(
+                            R.string.session_complete_notification_message,
+                            session.targetBatteryPercent ?: 100, session.stationName
+                        )
+                    )
+                }
             }
 
             else -> Unit

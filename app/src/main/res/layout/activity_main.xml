@@ -119,7 +119,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:text="@string/battery_percentage"
+                tools:text="85% Battery"
                 android:textColor="@color/ev_purple"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -133,7 +133,7 @@
                 android:layout_height="8dp"
                 android:layout_marginTop="10dp"
                 android:max="100"
-                android:progress="85"
+                tools:progress="85"
                 android:progressTint="@color/ev_purple"
                 android:progressBackgroundTint="@color/ev_purple_track" />
 
@@ -307,6 +307,80 @@
 
 
 
+    <!-- Active reservation / charging session (hidden when there is none) -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/cardChargingSession"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="20dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?attr/selectableItemBackground"
+        android:visibility="gone"
+        app:cardBackgroundColor="@color/ev_purple"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="2dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/btnAlarm"
+        tools:visibility="visible">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvSessionCardTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/ev_on_purple"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    tools:text="Charging · 62% → 80%" />
+
+                <TextView
+                    android:id="@+id/tvSessionCardSubtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:alpha="0.85"
+                    android:textColor="@color/ev_on_purple"
+                    android:textSize="13sp"
+                    tools:text="VoltHub KL Sentral · Bay 2" />
+
+                <ProgressBar
+                    android:id="@+id/pbSessionCard"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="6dp"
+                    android:layout_marginTop="10dp"
+                    android:max="1000"
+                    android:progressBackgroundTint="@color/ev_on_purple"
+                    android:progressTint="@color/ev_on_purple"
+                    tools:progress="620" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:text="›"
+                android:textColor="@color/ev_on_purple"
+                android:textSize="28sp" />
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
     <!-- Shortcut: Charging Stations -->
     <androidx.cardview.widget.CardView
         android:id="@+id/cardFindChargers"
@@ -323,7 +397,7 @@
         app:cardElevation="2dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/btnAlarm">
+        app:layout_constraintTop_toBottomOf="@id/cardChargingSession">
 
         <LinearLayout
             android:layout_width="match_parent"
