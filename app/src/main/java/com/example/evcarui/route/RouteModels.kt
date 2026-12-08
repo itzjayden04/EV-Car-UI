@@ -33,6 +33,18 @@ data class RouteGeometry(
 /** Pit-stop preferences: charging stops offering these are preferred. */
 enum class PitStopType { FOOD, HOTEL, RESTROOM }
 
+/** What the stop optimiser minimises. */
+enum class OptimiseFor {
+    /** Shortest total time: driving plus charging. */
+    FASTEST,
+
+    /** As few stops as possible, then the shortest time. */
+    FEWEST_STOPS,
+
+    /** Lowest charging cost, with a small value on time so it does not wait for hours to save a few sen. */
+    CHEAPEST
+}
+
 data class PlanOptions(
     val startPercent: Double,
     /** Never plan to arrive anywhere with less than this. */
@@ -41,11 +53,23 @@ data class PlanOptions(
     val maxChargePercent: Double = 80.0,
     /** Stations further than this from the route are ignored. */
     val corridorKm: Double = 5.0,
-    val pitStops: Set<PitStopType> = emptySet()
+    val pitStops: Set<PitStopType> = emptySet(),
+    val optimiseFor: OptimiseFor = OptimiseFor.FASTEST
 )
 
 /** A pit stop near a charging station, e.g. a food court or hotel. */
 data class PitStop(val name: String, val type: String, val metres: Int)
+
+/** Another charger at a stop and how long the same charge would take on it. */
+data class ChargerOption(
+    val label: String,
+    val connector: ChargingConnector,
+    val chargerKw: Double,
+    val effectiveKw: Double,
+    val pricePerKwh: Double,
+    val minutes: Double,
+    val costRm: Double
+)
 
 /** One recommended charging stop. */
 data class RouteStop(
@@ -71,7 +95,9 @@ data class RouteStop(
     /** Minutes after departure when the car reaches the station. */
     val arriveAfterMinutes: Double,
     val facilities: List<String>,
-    val pitStops: List<PitStop>
+    val pitStops: List<PitStop>,
+    /** Other compatible chargers at this station, for the same charge. */
+    val alternatives: List<ChargerOption> = emptyList()
 )
 
 enum class PlanProblem {
@@ -94,7 +120,10 @@ data class RoutePlan(
     val startRangeKm: Double,
     /** Null when the plan is complete; otherwise why it stops short, and where. */
     val problem: PlanProblem? = null,
-    val problemAtKm: Double? = null
+    val problemAtKm: Double? = null,
+    val optimisedFor: OptimiseFor = OptimiseFor.FASTEST,
+    /** Weather, elevation and traffic used for the estimate; null for the simple estimate. */
+    val conditions: ConditionsSummary? = null
 ) {
     val totalMinutes: Double get() = drivingMinutes + chargingMinutes
     val distanceKm: Double get() = geometry.distanceKm + stops.sumOf { it.detourKm }

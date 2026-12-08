@@ -28,6 +28,7 @@ import com.example.evcarui.charging.DemoVehicle
 import com.example.evcarui.charging.SessionStatus
 import com.example.evcarui.data.ChargingSessionEntity
 import com.example.evcarui.route.RoutePlannerActivity
+import com.example.evcarui.route.SavedRoutesActivity
 import com.example.evcarui.settings.SettingsRepository
 import com.example.evcarui.settings.UnitFormatter
 import com.google.android.material.button.MaterialButton
@@ -106,6 +107,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.nav_charging -> open(ChargingStationsActivity::class.java)
                 R.id.nav_charging_history -> open(ChargingHistoryActivity::class.java)
                 R.id.nav_route_planner -> open(RoutePlannerActivity::class.java)
+                R.id.nav_saved_routes -> open(SavedRoutesActivity::class.java)
                 R.id.nav_activity -> open(ActivityLogsActivity::class.java)
                 R.id.nav_settings -> open(SettingsActivity::class.java)
                 R.id.nav_about -> open(AboutActivity::class.java)

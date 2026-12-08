@@ -14,14 +14,20 @@ data class RouteRequest(
     val vehicleId: String,
     val batteryPercent: Int,
     val reservePercent: Int,
-    val pitStops: Set<PitStopType>
+    val pitStops: Set<PitStopType>,
+    val optimiseFor: OptimiseFor = OptimiseFor.FASTEST,
+    /** When the trip starts; null means "now". */
+    val departureMillis: Long? = null,
+    /** Set when this trip was opened from Saved Routes. */
+    val savedRouteId: Long? = null
 ) {
     val vehicle: VehicleModel get() = VehicleCatalog.byId(vehicleId)
 
     fun options() = PlanOptions(
         startPercent = batteryPercent.toDouble(),
         reservePercent = reservePercent.toDouble(),
-        pitStops = pitStops
+        pitStops = pitStops,
+        optimiseFor = optimiseFor
     )
 
     fun putInto(intent: Intent): Intent = intent.apply {
@@ -31,6 +37,9 @@ data class RouteRequest(
         putExtra("battery", batteryPercent)
         putExtra("reserve", reservePercent)
         putExtra("pit_stops", pitStops.map { it.name }.toTypedArray())
+        putExtra("optimise_for", optimiseFor.name)
+        departureMillis?.let { putExtra("departure", it) }
+        savedRouteId?.let { putExtra("saved_route_id", it) }
     }
 
     companion object {
@@ -43,7 +52,11 @@ data class RouteRequest(
                 batteryPercent = intent.getIntExtra("battery", 80),
                 reservePercent = intent.getIntExtra("reserve", 10),
                 pitStops = intent.getStringArrayExtra("pit_stops").orEmpty()
-                    .mapNotNull { name -> PitStopType.entries.firstOrNull { it.name == name } }.toSet()
+                    .mapNotNull { name -> PitStopType.entries.firstOrNull { it.name == name } }.toSet(),
+                optimiseFor = OptimiseFor.entries.firstOrNull { it.name == intent.getStringExtra("optimise_for") }
+                    ?: OptimiseFor.FASTEST,
+                departureMillis = if (intent.hasExtra("departure")) intent.getLongExtra("departure", 0L) else null,
+                savedRouteId = if (intent.hasExtra("saved_route_id")) intent.getLongExtra("saved_route_id", 0L) else null
             )
         }
 
@@ -83,6 +96,11 @@ class RoutePreferences(context: Context) {
             .mapNotNull { name -> PitStopType.entries.firstOrNull { it.name == name } }.toSet()
         set(value) = preferences.edit { putStringSet(KEY_PIT_STOPS, value.map { it.name }.toSet()) }
 
+    var optimiseFor: OptimiseFor
+        get() = OptimiseFor.entries.firstOrNull { it.name == preferences.getString(KEY_OPTIMISE, null) }
+            ?: OptimiseFor.FASTEST
+        set(value) = preferences.edit { putString(KEY_OPTIMISE, value.name) }
+
     /** Battery for another car than the dashboard's, as last entered. */
     var otherVehicleBattery: Int
         get() = preferences.getInt(KEY_OTHER_BATTERY, 80)
@@ -100,6 +118,7 @@ class RoutePreferences(context: Context) {
         const val KEY_VEHICLE = "vehicle_id"
         const val KEY_RESERVE = "reserve_percent"
         const val KEY_PIT_STOPS = "pit_stops"
+        const val KEY_OPTIMISE = "optimise_for"
         const val KEY_OTHER_BATTERY = "other_vehicle_battery"
     }
 }

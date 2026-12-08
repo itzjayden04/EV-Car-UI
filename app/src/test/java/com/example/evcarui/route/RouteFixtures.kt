@@ -11,6 +11,10 @@ object RouteFixtures {
 
     fun osrm(name: String): RouteGeometry = OnlineServices.parseOsrmRoute(text("osrm_$name.json"))
 
+    /** Open-Meteo elevations recorded for the KL → Penang route samples (plain parsing, no Android). */
+    fun elevations(): List<Double> =
+        Regex("\\[(.*)]").find(text("elevation_kl_penang.json"))!!.groupValues[1].split(",").map { it.trim().toDouble() }
+
     /** All demo stations with every charger free. */
     fun stations(): List<StationWithChargers> {
         val chargers = DemoStations.chargers().groupBy { it.stationId }

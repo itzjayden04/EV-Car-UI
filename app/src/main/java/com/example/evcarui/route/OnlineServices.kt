@@ -14,7 +14,8 @@ import java.util.Locale
 /**
  * Free OpenStreetMap services used by the route planner (no API key):
  *  - OSRM (router.project-osrm.org) for road routes;
- *  - Nominatim (nominatim.openstreetmap.org) for place search.
+ *  - Nominatim (nominatim.openstreetmap.org) for place search;
+ *  - Open-Meteo (api.open-meteo.com) for elevation and the weather forecast.
  *
  * Both are public demo servers with usage limits, so the app only calls them when the
  * user asks (no search-as-you-type) and falls back to offline data when they fail.
@@ -27,6 +28,9 @@ object OnlineServices {
 
     private const val OSRM_URL = "https://router.project-osrm.org/route/v1/driving/"
     private const val NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
+    private const val ELEVATION_URL = "https://api.open-meteo.com/v1/elevation"
+    private const val FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
+    private const val FORECAST_FIELDS = "temperature_2m,precipitation,wind_speed_10m,wind_direction_10m,weather_code"
 
     /** Road route between two points. Throws [IOException] if the service fails. */
     suspend fun route(from: LatLng, to: LatLng): RouteGeometry {
@@ -42,6 +46,68 @@ object OnlineServices {
         val url = "$NOMINATIM_URL?format=jsonv2&countrycodes=my&limit=8&q=" +
             URLEncoder.encode(query.trim(), "UTF-8")
         return parseNominatim(get(url))
+    }
+
+    /** Ground elevation in metres at each sample (up to 100). Throws [IOException] if the service fails. */
+    suspend fun elevations(samples: List<RouteSample>): List<Double> {
+        val body = get("$ELEVATION_URL?${coordinates(samples)}")
+        return parseElevations(body, samples.size)
+    }
+
+    /**
+     * Hourly forecast at each sample for [days] days from today (Open-Meteo allows up to 16).
+     * Throws [IOException] if the service fails.
+     */
+    suspend fun forecasts(samples: List<RouteSample>, days: Int): List<WeatherForecast> {
+        val body = get(
+            "$FORECAST_URL?${coordinates(samples)}&hourly=$FORECAST_FIELDS&timeformat=unixtime" +
+                "&forecast_days=${days.coerceIn(1, 16)}"
+        )
+        return parseForecasts(body, samples.map { it.alongKm })
+    }
+
+    private fun coordinates(samples: List<RouteSample>): String =
+        "latitude=" + samples.joinToString(",") { String.format(Locale.US, "%.5f", it.position.latitude) } +
+            "&longitude=" + samples.joinToString(",") { String.format(Locale.US, "%.5f", it.position.longitude) }
+
+    fun parseElevations(body: String, expected: Int): List<Double> {
+        val array = JSONObject(body).getJSONArray("elevation")
+        if (array.length() != expected) throw IOException("Open-Meteo: ${array.length()} elevations for $expected points")
+        return (0 until array.length()).map { array.getDouble(it) }
+    }
+
+    /** One location gives an object, several give an array in the same order. */
+    fun parseForecasts(body: String, alongKm: List<Double>): List<WeatherForecast> {
+        val trimmed = body.trimStart()
+        val items = if (trimmed.startsWith("[")) {
+            val array = JSONArray(trimmed)
+            (0 until array.length()).map { array.getJSONObject(it) }
+        } else {
+            listOf(JSONObject(trimmed))
+        }
+        if (items.size != alongKm.size) throw IOException("Open-Meteo: ${items.size} forecasts for ${alongKm.size} points")
+        return items.mapIndexed { index, item ->
+            val hourly = item.getJSONObject("hourly")
+            val time = hourly.getJSONArray("time")
+            val temperature = hourly.getJSONArray("temperature_2m")
+            val rain = hourly.getJSONArray("precipitation")
+            val wind = hourly.getJSONArray("wind_speed_10m")
+            val direction = hourly.getJSONArray("wind_direction_10m")
+            val code = hourly.getJSONArray("weather_code")
+            val hours = (0 until time.length()).mapNotNull { h ->
+                // Open-Meteo leaves gaps as null; skip those hours
+                if (temperature.isNull(h)) return@mapNotNull null
+                HourlyWeather(
+                    epochSeconds = time.getLong(h),
+                    temperatureC = temperature.getDouble(h),
+                    precipitationMm = rain.optDouble(h, 0.0).takeUnless { it.isNaN() } ?: 0.0,
+                    windKmh = wind.optDouble(h, 0.0).takeUnless { it.isNaN() } ?: 0.0,
+                    windFromDegrees = direction.optDouble(h, 0.0).takeUnless { it.isNaN() } ?: 0.0,
+                    code = code.optInt(h, 0)
+                )
+            }
+            WeatherForecast(alongKm[index], hours)
+        }
     }
 
     fun parseOsrmRoute(body: String): RouteGeometry {

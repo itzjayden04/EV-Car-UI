@@ -1,6 +1,8 @@
 package com.example.evcarui.route
 
+import android.content.Context
 import android.content.Intent
+import android.text.format.DateFormat
 import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -28,12 +30,23 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.slider.Slider
+import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.timepicker.MaterialTimePicker
+import com.google.android.material.timepicker.TimeFormat
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 import kotlin.math.max
 
-/** Route planner input: start, destination, vehicle, battery, reserve and pit stops. */
+/**
+ * Route planner input: start, destination, departure time, vehicle, battery, reserve,
+ * pit stops and what to optimise for. Opened with a [RouteRequest] in the intent
+ * ("Edit in planner" on a saved route), the form starts from that request.
+ */
 class RoutePlannerActivity : AppCompatActivity() {
 
     private val viewModel: RoutePlannerViewModel by viewModels()
@@ -53,7 +66,22 @@ class RoutePlannerActivity : AppCompatActivity() {
             if (fromUser) viewModel.setBattery(value.toInt())
         }
         findViewById<MaterialButton>(R.id.btnPlanRoute).setOnClickListener { planRoute() }
+        findViewById<View>(R.id.rowDeparture).setOnClickListener { showDeparturePicker() }
+        findViewById<MaterialButton>(R.id.btnSavedRoutes).setOnClickListener {
+            startActivity(Intent(this, SavedRoutesActivity::class.java))
+        }
         setUpChips()
+        RouteRequest.from(intent)?.let { viewModel.prefill(it) }
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                SavedRouteRepository.observeCount(this@RoutePlannerActivity).collect { count ->
+                    findViewById<MaterialButton>(R.id.btnSavedRoutes).text =
+                        if (count == 0) getString(R.string.saved_routes_button)
+                        else getString(R.string.saved_routes_button_count, count)
+                }
+            }
+        }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -84,6 +112,23 @@ class RoutePlannerActivity : AppCompatActivity() {
             pitStops.addView(choiceChip(pitStops, getString(label)).apply {
                 tag = type
                 setOnClickListener { viewModel.setPitStop(type, isChecked) }
+            })
+        }
+        setUpOptimiseChips()
+    }
+
+    private val optimiseLabels = listOf(
+        OptimiseFor.FASTEST to R.string.route_optimise_fastest,
+        OptimiseFor.FEWEST_STOPS to R.string.route_optimise_fewest,
+        OptimiseFor.CHEAPEST to R.string.route_optimise_cheapest
+    )
+
+    private fun setUpOptimiseChips() {
+        val group = findViewById<ChipGroup>(R.id.chipGroupOptimise)
+        optimiseLabels.forEach { (mode, label) ->
+            group.addView(choiceChip(group, getString(label)).apply {
+                tag = mode
+                setOnClickListener { viewModel.setOptimiseFor(mode) }
             })
         }
     }
@@ -132,7 +177,72 @@ class RoutePlannerActivity : AppCompatActivity() {
             val chip = pitStops.getChildAt(i) as Chip
             chip.isChecked = chip.tag in form.pitStops
         }
+        val optimise = findViewById<ChipGroup>(R.id.chipGroupOptimise)
+        for (i in 0 until optimise.childCount) {
+            val chip = optimise.getChildAt(i) as Chip
+            chip.isChecked = chip.tag == form.optimiseFor
+        }
+        findViewById<TextView>(R.id.tvOptimiseHint).setText(
+            when (form.optimiseFor) {
+                OptimiseFor.FASTEST -> R.string.route_optimise_fastest_hint
+                OptimiseFor.FEWEST_STOPS -> R.string.route_optimise_fewest_hint
+                OptimiseFor.CHEAPEST -> R.string.route_optimise_cheapest_hint
+            }
+        )
+        findViewById<TextView>(R.id.tvDeparture).text = departureLabel(this, form.departureMillis)
         findViewById<MaterialButton>(R.id.btnPlanRoute).isEnabled = form.to != null
+    }
+
+    // ---------------------------------------------------------------------
+    // Departure time
+    // ---------------------------------------------------------------------
+
+    /** Now, or a time today, tomorrow or the day after (the weather forecast covers these). */
+    private fun showDeparturePicker() {
+        val days = (0..2).map { offset -> Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, offset) } }
+        val labels = listOf(
+            getString(R.string.route_departure_now),
+            getString(R.string.route_day_today),
+            getString(R.string.route_day_tomorrow),
+            dayLabel(this, days[2].timeInMillis)
+        )
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.route_departure_title)
+            .setItems(labels.toTypedArray()) { _, which ->
+                if (which == 0) viewModel.setDeparture(null) else pickTime(days[which - 1])
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun pickTime(day: Calendar) {
+        val current = viewModel.form.value.departureMillis?.let { Calendar.getInstance().apply { timeInMillis = it } }
+            ?: Calendar.getInstance().apply { add(Calendar.HOUR_OF_DAY, 1) }
+        val picker = MaterialTimePicker.Builder()
+            .setTimeFormat(if (DateFormat.is24HourFormat(this)) TimeFormat.CLOCK_24H else TimeFormat.CLOCK_12H)
+            .setHour(current.get(Calendar.HOUR_OF_DAY))
+            .setMinute(current.get(Calendar.MINUTE))
+            .setTitleText(R.string.route_departure_pick_time)
+            .build()
+        picker.addOnPositiveButtonClickListener {
+            val chosen = (day.clone() as Calendar).apply {
+                set(Calendar.HOUR_OF_DAY, picker.hour)
+                set(Calendar.MINUTE, picker.minute)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+            // A time earlier today has passed: the user almost certainly means tomorrow
+            if (chosen.timeInMillis < System.currentTimeMillis()) {
+                chosen.add(Calendar.DAY_OF_YEAR, 1)
+                Snackbar.make(
+                    findViewById(R.id.routePlannerMain),
+                    getString(R.string.route_departure_passed, ChargingFormat.time(this, chosen.timeInMillis)),
+                    Snackbar.LENGTH_LONG
+                ).show()
+            }
+            viewModel.setDeparture(chosen.timeInMillis)
+        }
+        picker.show(supportFragmentManager, "departure_time")
     }
 
     private fun planRoute() {
@@ -223,5 +333,31 @@ class RoutePlannerActivity : AppCompatActivity() {
             .setOnDismissListener { job.cancel(); placeDialog = null }
             .show()
         placeDialog = dialog
+    }
+
+    companion object {
+        /** Opens the planner filled in from [request] (e.g. a saved route). */
+        fun intent(context: Context, request: RouteRequest): Intent =
+            request.putInto(Intent(context, RoutePlannerActivity::class.java))
+
+        /** "Now", "Today, 7:30 AM", "Tomorrow, 7:30 AM" or "Thu 10 Dec, 7:30 AM". */
+        fun departureLabel(context: Context, millis: Long?): String {
+            if (millis == null) return context.getString(R.string.route_departure_now)
+            val time = ChargingFormat.time(context, millis)
+            val days = java.time.temporal.ChronoUnit.DAYS.between(
+                java.time.LocalDate.now(),
+                java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+            )
+            return when (days) {
+                0L -> context.getString(R.string.route_departure_today, time)
+                1L -> context.getString(R.string.route_departure_tomorrow, time)
+                else -> context.getString(R.string.route_departure_day, dayLabel(context, millis), time)
+            }
+        }
+
+        private fun dayLabel(context: Context, millis: Long): String {
+            val pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEdMMM")
+            return SimpleDateFormat(pattern, Locale.getDefault()).format(Date(millis))
+        }
     }
 }

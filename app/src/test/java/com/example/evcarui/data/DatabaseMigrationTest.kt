@@ -83,4 +83,33 @@ class DatabaseMigrationTest {
         }
         db.close()
     }
+
+    @Test
+    fun migrate3To4_addsSavedRoutes_andKeepsSessions() {
+        helper.createDatabase(testDb, 3).use { db ->
+            db.execSQL(
+                "INSERT INTO activity_logs (icon, activity_name, activity_status, timestamp_millis) " +
+                    "VALUES ('⚡', 'Charging started', 'HighwayVolt', 1)"
+            )
+        }
+        val db = helper.runMigrationsAndValidate(testDb, 4, true)
+        db.query("SELECT COUNT(*) FROM activity_logs").use { it.moveToFirst(); assertEquals(1, it.getInt(0)) }
+        db.query("SELECT COUNT(*) FROM saved_routes").use { it.moveToFirst(); assertEquals(0, it.getInt(0)) }
+        db.close()
+    }
+
+    @Test
+    fun migrate1To4_inOneUpgrade_keepsActivityLogs() {
+        helper.createDatabase(testDb, 1).use { db ->
+            db.execSQL(
+                "INSERT INTO activity_logs (icon, activity_name, activity_status, timestamp_millis) " +
+                    "VALUES ('⚡', 'Engine activated', 'Activated', 1)"
+            )
+        }
+        val db = helper.runMigrationsAndValidate(testDb, 4, true)
+        db.query("SELECT activity_name FROM activity_logs").use {
+            it.moveToFirst(); assertEquals("Engine activated", it.getString(0))
+        }
+        db.close()
+    }
 }

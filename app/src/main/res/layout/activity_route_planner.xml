@@ -17,9 +17,26 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <TextView
-            android:id="@+id/btnBack"
-            style="@style/EVCarUI.BackButton" />
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:id="@+id/btnBack"
+                style="@style/EVCarUI.BackButton" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSavedRoutes"
+                style="@style/Widget.Material3.Button.TonalButton.Icon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end|center_vertical"
+                android:text="@string/saved_routes_button"
+                android:textAllCaps="false"
+                app:icon="@drawable/ic_bookmark"
+                app:iconTint="@color/ev_purple"
+                tools:text="Saved (2)" />
+        </FrameLayout>
 
         <TextView
             android:layout_width="wrap_content"
@@ -126,6 +143,45 @@
                     android:text="⇅"
                     android:textColor="@color/ev_purple"
                     android:textSize="24sp" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <androidx.cardview.widget.CardView
+            style="@style/EVCarUI.Card"
+            android:layout_marginTop="12dp">
+
+            <LinearLayout
+                android:id="@+id/rowDeparture"
+                style="@style/EVCarUI.SettingRow"
+                android:background="?attr/selectableItemBackground">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="16dp"
+                    android:importantForAccessibility="no"
+                    android:text="🕒"
+                    android:textSize="18sp" />
+
+                <LinearLayout style="@style/EVCarUI.SettingTextColumn">
+
+                    <TextView
+                        style="@style/EVCarUI.SettingDescription"
+                        android:layout_marginTop="0dp"
+                        android:text="@string/route_departure" />
+
+                    <TextView
+                        android:id="@+id/tvDeparture"
+                        style="@style/EVCarUI.SettingTitle"
+                        tools:text="Now" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="›"
+                    android:textColor="@color/ev_purple"
+                    android:textSize="28sp" />
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
@@ -249,6 +305,31 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- ===================== Optimise ===================== -->
+        <TextView
+            style="@style/EVCarUI.SectionHeading"
+            android:text="@string/route_section_optimise" />
+
+        <androidx.cardview.widget.CardView style="@style/EVCarUI.Card">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupOptimise"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:id="@+id/tvOptimiseHint"
+                    style="@style/EVCarUI.SettingDescription"
+                    tools:text="Shortest total time, driving plus charging." />
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 

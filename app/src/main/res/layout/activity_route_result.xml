@@ -3,6 +3,7 @@
 <!-- Planned route: map on top, summary and journey with charging stops below -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/routeResultMain"
     android:layout_width="match_parent"
@@ -99,6 +100,12 @@
                 style="@style/EVCarUI.DemoBadge"
                 android:layout_marginTop="8dp"
                 tools:text="Road route from OpenStreetMap" />
+
+            <TextView
+                android:id="@+id/tvRouteMode"
+                style="@style/EVCarUI.DemoBadge"
+                android:layout_marginTop="4dp"
+                tools:text="Optimised: ⏱ Fastest" />
 
             <TextView
                 android:id="@+id/tvRouteLocationNote"
@@ -209,6 +216,22 @@
                 tools:text="No compatible charger can be reached after about 150 km."
                 tools:visibility="visible" />
 
+            <!-- Weather, hills, traffic and energy used for the estimate (item_route_point.xml rows) -->
+            <TextView
+                style="@style/EVCarUI.SectionHeading"
+                android:text="@string/route_section_conditions" />
+
+            <androidx.cardview.widget.CardView style="@style/EVCarUI.Card">
+
+                <LinearLayout
+                    android:id="@+id/containerConditions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="6dp" />
+            </androidx.cardview.widget.CardView>
+
             <TextView
                 style="@style/EVCarUI.SectionHeading"
                 android:text="@string/route_section_journey" />
@@ -225,6 +248,17 @@
                 style="@style/EVCarUI.PrimaryButton"
                 android:layout_marginTop="20dp"
                 android:text="@string/route_open_maps" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSaveRoute"
+                style="@style/EVCarUI.SecondaryButton"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minHeight="56dp"
+                android:text="@string/route_save"
+                app:icon="@drawable/ic_bookmark"
+                app:iconGravity="textStart"
+                app:iconTint="@color/ev_purple" />
 
             <TextView
                 android:layout_width="match_parent"
